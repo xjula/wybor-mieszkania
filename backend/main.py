@@ -9,7 +9,7 @@ class Offer(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     price: int = Field(ge=1, le=9_999_999_999)
     location: str = Field(default="", max_length=120)
-    minutes: int = Field(ge=0, le=1440)
+    minutes: int = Field(default=0, ge=0, le=1440)
     area_m2: float | None = Field(default=None, gt=0)
     floor: int | None = Field(default=None, ge=-2, le=200)
     rooms: int | None = Field(default=None, ge=1, le=20)
