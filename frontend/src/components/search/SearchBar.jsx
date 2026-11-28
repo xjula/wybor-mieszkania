@@ -1,17 +1,39 @@
-import React from "react";
-import { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MapPin, SlidersHorizontal, Search } from "lucide-react";
 
 const initial = { location: "", max: "", minArea: "", floor: "", minRooms: "" };
 
 /**
- * Hero search section with location input, filters toggle and submit.
+ * Hero search section with location input, floating filters overlay and submit.
  *
- * @param {{ onSearch: (query: { location: string, max: string, time: string }) => void }} props
+ * @param {{ onSearch: (query: { location: string, max: string, minArea: string, floor: string, minRooms: string }) => void }} props
  */
 export function SearchBar({ onSearch }) {
   const [draft, setDraft] = useState(initial);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const formRef = useRef(null);
+
+  const hasActiveFilters = Boolean(
+    draft.max || draft.minArea || draft.floor !== "" || draft.minRooms,
+  );
+
+  useEffect(() => {
+    if (!filtersOpen) return;
+    function handlePointerDown(e) {
+      if (formRef.current && !formRef.current.contains(e.target)) {
+        setFiltersOpen(false);
+      }
+    }
+    function handleKeyDown(e) {
+      if (e.key === "Escape") setFiltersOpen(false);
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [filtersOpen]);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -29,7 +51,7 @@ export function SearchBar({ onSearch }) {
         Wybierz lokalizację, porównaj oferty i sprawdź, która najlepiej
         odpowiada Twoim potrzebom.
       </p>
-      <form onSubmit={handleSubmit} className="searchform">
+      <form ref={formRef} onSubmit={handleSubmit} className="searchform">
         <div className="searchbar">
           <label className="location">
             <MapPin size={18} />
@@ -52,7 +74,7 @@ export function SearchBar({ onSearch }) {
             onClick={() => setFiltersOpen((v) => !v)}
           >
             <SlidersHorizontal size={16} /> Filtry
-            {draft.max || draft.time ? " •" : ""}
+            {hasActiveFilters ? " •" : ""}
           </button>
           <button className="primary search">
             <Search size={16} />
@@ -71,7 +93,7 @@ export function SearchBar({ onSearch }) {
 }
 
 /**
- * Collapsible filter panel (price cap + area + floor + rooms).
+ * Floating filter panel (price cap + area + floor + rooms).
  *
  * @param {{ draft: object, onChange: (patch: object) => void }} props
  */

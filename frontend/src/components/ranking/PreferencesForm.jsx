@@ -15,10 +15,10 @@ export const defaultPreferences = {
 };
 
 const WEIGHT_FIELDS = [
-  { key: "price_weight", label: "Cena (niższa = lepiej)" },
-  { key: "area_weight", label: "Powierzchnia (większa = lepiej)" },
-  { key: "rooms_weight", label: "Liczba pokoi (więcej = lepiej)" },
-  { key: "floor_weight", label: "Piętro" },
+  { key: "price_weight", label: "Cena", hint: "niższa = lepiej" },
+  { key: "area_weight", label: "Powierzchnia", hint: "większa = lepiej" },
+  { key: "rooms_weight", label: "Liczba pokoi", hint: "więcej = lepiej" },
+  { key: "floor_weight", label: "Piętro", hint: null },
 ];
 
 /**
@@ -61,11 +61,13 @@ export function PreferencesForm({ value = defaultPreferences, onChange, onSubmit
   return (
     <form onSubmit={onSubmit} className="prefsform">
       <p className="prefshint">
-        Ustaw wymagania konieczne (odrzucają oferty) oraz ważność kryteriów w rankingu SAW.
+        Ustaw wymagania konieczne (wykluczają oferty) oraz ważność kryteriów w rankingu SAW.
       </p>
 
-      <fieldset className="prefsection">
-        <legend>Wymagania konieczne (twarde)</legend>
+      <section className="prefsection" aria-labelledby="prefs-hard-heading">
+        <div id="prefs-hard-heading" className="eyebrow prefsection-title">
+          WYMAGANIA KONIECZNE
+        </div>
 
         <label>
           Budżet maksymalny (zł)
@@ -124,16 +126,21 @@ export function PreferencesForm({ value = defaultPreferences, onChange, onSubmit
           />
           <span>Wyklucz parter i niższe piętra</span>
         </label>
-      </fieldset>
+      </section>
 
-      <fieldset className="prefsection">
-        <legend>Wagi kryteriów (ranking SAW)</legend>
+      <section className="prefsection" aria-labelledby="prefs-weights-heading">
+        <div id="prefs-weights-heading" className="eyebrow prefsection-title">
+          WAGI KRYTERIÓW (RANKING SAW)
+        </div>
 
-        {WEIGHT_FIELDS.map(({ key, label }) => (
+        {WEIGHT_FIELDS.map(({ key, label, hint }) => (
           <label key={key} className="weightrow">
             <span className="weighthead">
-              <span>{label}</span>
-              <strong>{share(value[key])}%</strong>
+              <span className="weightlabel">
+                {label}
+                {hint && <span className="weightsub"> · {hint}</span>}
+              </span>
+              <span className="weightbadge">{share(value[key])}%</span>
             </span>
             <input
               type="range"
@@ -146,7 +153,7 @@ export function PreferencesForm({ value = defaultPreferences, onChange, onSubmit
         ))}
 
         <div className="floorpref">
-          <small>Preferencja piętra:</small>
+          <span>Preferencja piętra</span>
           <div className="switch">
             {[
               ["low", "Niższe lepiej"],
@@ -169,7 +176,7 @@ export function PreferencesForm({ value = defaultPreferences, onChange, onSubmit
             <span role="alert">Ustaw przynajmniej jedną wagę większą od 0.</span>
           ) : (
             <span>
-              Suma suwaków: {totalWeight} pkt (automatycznie skalowane do 100%)
+              Suma suwaków: <strong>{totalWeight} pkt</strong> (skalowane do 100%)
             </span>
           )}
           {totalWeight !== 100 && (
@@ -178,9 +185,9 @@ export function PreferencesForm({ value = defaultPreferences, onChange, onSubmit
             </button>
           )}
         </div>
-      </fieldset>
+      </section>
 
-      <Button variant="primary" disabled={busy || totalWeight <= 0}>
+      <Button variant="primary" className="prefsubmit" disabled={busy || totalWeight <= 0}>
         Zastosuj preferencje
       </Button>
     </form>

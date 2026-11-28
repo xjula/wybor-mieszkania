@@ -10,6 +10,7 @@ export function TabSwitch({ tabs, active, onChange }) {
       {tabs.map(([value, label]) => (
         <button
           key={value}
+          type="button"
           aria-pressed={active === value}
           onClick={() => onChange(value)}
         >
