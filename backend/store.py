@@ -5,6 +5,10 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class DuplicateEmailError(Exception):
+    """Podnoszony przy próbie rejestracji na istniejący adres email."""
+
+
 class PostgresStore:
     def connect(self):
         import psycopg
@@ -21,6 +25,53 @@ class PostgresStore:
             conn.autocommit = True
             conn.execute((ROOT / "db" / "001_schema.sql").read_text(encoding="utf-8"))
 
+    # ─── Auth ──────────────────────────────────────────────────────────────────
+
+    def create_user(self, email: str, password_hash: str):
+        with self.connect() as conn:
+            try:
+                return conn.execute(
+                    "INSERT INTO users(email, password_hash) VALUES(%s, %s) RETURNING id, email",
+                    (email, password_hash),
+                ).fetchone()
+            except Exception as exc:
+                if getattr(exc, "sqlstate", None) == "23505":
+                    raise DuplicateEmailError("Konto z tym adresem email już istnieje.") from exc
+                raise
+
+    def get_user_by_email(self, email: str):
+        with self.connect() as conn:
+            return conn.execute(
+                "SELECT id, email, password_hash FROM users WHERE email=%s",
+                (email,),
+            ).fetchone()
+
+    def create_session(self, user_id: int, token_hash: str, expires_at):
+        with self.connect() as conn:
+            conn.execute("DELETE FROM sessions WHERE expires_at <= now()")
+            conn.execute(
+                "INSERT INTO sessions(token_hash, user_id, expires_at) VALUES(%s, %s, %s)",
+                (token_hash, user_id, expires_at),
+            )
+
+    def get_user_by_session(self, token_hash: str):
+        with self.connect() as conn:
+            return conn.execute(
+                """
+                SELECT u.id, u.email
+                FROM sessions s
+                JOIN users u ON u.id = s.user_id
+                WHERE s.token_hash = %s AND s.expires_at > now()
+                """,
+                (token_hash,),
+            ).fetchone()
+
+    def delete_session(self, token_hash: str):
+        with self.connect() as conn:
+            conn.execute("DELETE FROM sessions WHERE token_hash=%s", (token_hash,))
+
+    # ─── Offers & Preferences ──────────────────────────────────────────────────
+
     def state(self):
         with self.connect() as conn:
             row = conn.execute("""
@@ -33,7 +84,14 @@ class PostgresStore:
                 row["min_area"] = float(row["min_area"])
             return row
 
-    def save_offer(self, data, offer_id=None):
+    def get_offer(self, offer_id: int):
+        with self.connect() as conn:
+            return conn.execute(
+                "SELECT id, user_id FROM offers WHERE id=%s",
+                (offer_id,),
+            ).fetchone()
+
+    def save_offer(self, data, offer_id=None, user_id=None):
         args = (
             data["name"], data["price"], data.get("minutes", 0), data["location"],
             data.get("area_m2"), data.get("floor"), data.get("rooms"),
@@ -41,13 +99,14 @@ class PostgresStore:
         with self.connect() as conn:
             if offer_id is None:
                 return conn.execute(
-                    "INSERT INTO offers(name,price,minutes,location,area_m2,floor,rooms) "
-                    "VALUES(%s,%s,%s,%s,%s,%s,%s) RETURNING id", args
+                    "INSERT INTO offers(name,price,minutes,location,area_m2,floor,rooms,user_id) "
+                    "VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                    (*args, user_id),
                 ).fetchone()
             return conn.execute(
                 "UPDATE offers SET name=%s,price=%s,minutes=%s,location=%s,"
                 "area_m2=%s,floor=%s,rooms=%s WHERE id=%s RETURNING id",
-                (*args, offer_id)
+                (*args, offer_id),
             ).fetchone()
 
     def delete_offer(self, offer_id):

@@ -1,4 +1,18 @@
 BEGIN;
+CREATE TABLE IF NOT EXISTS users (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email varchar(120) NOT NULL UNIQUE CHECK(length(trim(email)) > 0),
+  password_hash text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash char(64) PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+
 CREATE TABLE IF NOT EXISTS preferences (
   id integer PRIMARY KEY CHECK(id=1),
   budget bigint NOT NULL CHECK(budget BETWEEN 1 AND 9999999999),
@@ -27,4 +41,5 @@ ALTER TABLE offers ADD COLUMN IF NOT EXISTS location varchar(120) NOT NULL DEFAU
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS area_m2 numeric(7,2) CHECK(area_m2 IS NULL OR area_m2 > 0);
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS floor smallint CHECK(floor IS NULL OR floor BETWEEN -2 AND 200);
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS rooms smallint CHECK(rooms IS NULL OR rooms BETWEEN 1 AND 20);
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS user_id integer REFERENCES users(id) ON DELETE SET NULL;
 COMMIT;

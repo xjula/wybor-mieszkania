@@ -478,6 +478,50 @@ input[type="range"] {
   color: var(--muted);
   margin: 0 0 10px;
 }
+.loginbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.userchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 30px;
+  background: #f4f7f1;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.userchip span {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.userchip .circle {
+  width: 32px;
+  height: 32px;
+}
+.authswitch {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.authhint {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #edf3e8;
+  color: var(--forest);
+  font-size: 0.88rem;
+}
+.art .ownerbadge {
+  background: var(--forest);
+  color: #fff;
+  font-weight: 600;
+}
 [role="alert"] {
   color: #943819;
 }
@@ -500,6 +544,17 @@ input[type="range"] {
   .outline {
     font-size: 0.8rem;
     padding: 9px;
+  }
+  .loginbtn {
+    font-size: 0.8rem;
+    padding: 9px 12px;
+  }
+  .userchip span {
+    display: none;
+  }
+  .userchip {
+    padding: 2px;
+    gap: 4px;
   }
   .circle {
     width: 33px;

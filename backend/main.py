@@ -1,9 +1,34 @@
 from contextlib import asynccontextmanager
+import re
 from typing import Literal
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
+from .auth import (
+    SESSION_COOKIE,
+    SESSION_TTL_DAYS,
+    hash_password,
+    hash_token,
+    new_session,
+    verify_password,
+)
 from .ranking import evaluate
-from .store import PostgresStore
+from .store import DuplicateEmailError, PostgresStore
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class AuthCredentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: str = Field(min_length=3, max_length=120)
+    password: str = Field(min_length=6, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not _EMAIL_RE.match(cleaned):
+            raise ValueError("Podaj poprawny adres email.")
+        return cleaned
 
 
 class Offer(BaseModel):
@@ -45,26 +70,89 @@ def create_app(store):
 
     app = FastAPI(title="Wybór mieszkania", lifespan=lifespan)
 
+    def current_user(request: Request):
+        raw_token = request.cookies.get(SESSION_COOKIE)
+        if not raw_token:
+            return None
+        return store.get_user_by_session(hash_token(raw_token))
+
+    def require_user(user=Depends(current_user)):
+        if user is None:
+            raise HTTPException(401, "Zaloguj się, aby wykonać tę akcję.")
+        return user
+
+    def set_session_cookie(response: Response, user_id: int):
+        raw_token, token_hash, expires_at = new_session()
+        store.create_session(user_id, token_hash, expires_at)
+        response.set_cookie(
+            key=SESSION_COOKIE,
+            value=raw_token,
+            httponly=True,
+            samesite="lax",
+            max_age=SESSION_TTL_DAYS * 24 * 3600,
+            path="/",
+        )
+
+    # ─── Auth routes ───────────────────────────────────────────────────────────
+
+    @app.get("/api/auth/me")
+    def me(user=Depends(current_user)):
+        return {"user": user}
+
+    @app.post("/api/auth/register", status_code=201)
+    def register(creds: AuthCredentials, response: Response):
+        try:
+            user = store.create_user(creds.email, hash_password(creds.password))
+        except DuplicateEmailError:
+            raise HTTPException(409, "Konto z tym adresem email już istnieje.")
+        set_session_cookie(response, user["id"])
+        return {"user": user}
+
+    @app.post("/api/auth/login")
+    def login(creds: AuthCredentials, response: Response):
+        record = store.get_user_by_email(creds.email)
+        if not record or not verify_password(creds.password, record["password_hash"]):
+            raise HTTPException(401, "Nieprawidłowy email lub hasło.")
+        user = {"id": record["id"], "email": record["email"]}
+        set_session_cookie(response, user["id"])
+        return {"user": user}
+
+    @app.post("/api/auth/logout")
+    def logout(request: Request, response: Response):
+        raw_token = request.cookies.get(SESSION_COOKIE)
+        if raw_token:
+            store.delete_session(hash_token(raw_token))
+        response.delete_cookie(key=SESSION_COOKIE, path="/")
+        return {"ok": True}
+
+    # ─── App routes ────────────────────────────────────────────────────────────
+
     @app.get("/api/state")
-    def state():
+    def state(user=Depends(current_user)):
         s = store.state()
-        return {**s, **evaluate(s["offers"], s)}
+        return {**s, **evaluate(s["offers"], s), "user": user}
 
     @app.post("/api/offers", status_code=201)
-    def add(offer: Offer):
-        return store.save_offer(offer.model_dump())
+    def add(offer: Offer, user=Depends(require_user)):
+        return store.save_offer(offer.model_dump(), user_id=user["id"])
 
     @app.put("/api/offers/{offer_id}")
-    def update(offer_id: int, offer: Offer):
-        row = store.save_offer(offer.model_dump(), offer_id)
-        if row is None:
+    def update(offer_id: int, offer: Offer, user=Depends(require_user)):
+        existing = store.get_offer(offer_id)
+        if existing is None:
             raise HTTPException(404, "Nie znaleziono mieszkania.")
-        return row
+        if existing["user_id"] != user["id"]:
+            raise HTTPException(403, "Możesz edytować tylko własne ogłoszenia.")
+        return store.save_offer(offer.model_dump(), offer_id)
 
     @app.delete("/api/offers/{offer_id}")
-    def delete(offer_id: int):
-        if not store.delete_offer(offer_id):
+    def delete(offer_id: int, user=Depends(require_user)):
+        existing = store.get_offer(offer_id)
+        if existing is None:
             raise HTTPException(404, "Nie znaleziono mieszkania.")
+        if existing["user_id"] != user["id"]:
+            raise HTTPException(403, "Możesz usuwać tylko własne ogłoszenia.")
+        store.delete_offer(offer_id)
         return {"deleted": True}
 
     @app.put("/api/preferences")

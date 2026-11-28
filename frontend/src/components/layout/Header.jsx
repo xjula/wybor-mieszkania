@@ -1,12 +1,28 @@
 import React from "react";
-import { Home, User } from "lucide-react";
+import { Home, LogIn, LogOut, SlidersHorizontal, User } from "lucide-react";
 
 /**
- * Top navigation bar with branding and action buttons.
+ * Top navigation bar with branding, preferences, add offer, and account controls.
  *
- * @param {{ onAddOffer: () => void, onPreferences: () => void, canPreferences: boolean }} props
+ * @param {{
+ *   user: { id: number, email: string } | null,
+ *   onAddOffer: () => void,
+ *   onPreferences: () => void,
+ *   onLogin: () => void,
+ *   onLogout: () => void,
+ *   canPreferences: boolean,
+ *   busy: boolean,
+ * }} props
  */
-export function Header({ onAddOffer, onPreferences, canPreferences }) {
+export function Header({
+  user,
+  onAddOffer,
+  onPreferences,
+  onLogin,
+  onLogout,
+  canPreferences,
+  busy,
+}) {
   return (
     <header>
       <div className="bar">
@@ -27,8 +43,28 @@ export function Header({ onAddOffer, onPreferences, canPreferences }) {
             disabled={!canPreferences}
             onClick={onPreferences}
           >
-            <User size={20} />
+            <SlidersHorizontal size={18} />
           </button>
+          {user ? (
+            <div className="userchip">
+              <User size={15} />
+              <span title={user.email}>{user.email}</span>
+              <button
+                className="circle"
+                title="Wyloguj się"
+                aria-label="Wyloguj się"
+                disabled={busy}
+                onClick={onLogout}
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
+          ) : (
+            <button className="primary loginbtn" onClick={onLogin}>
+              <LogIn size={16} />
+              Zaloguj się
+            </button>
+          )}
         </div>
       </div>
     </header>

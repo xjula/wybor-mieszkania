@@ -4,22 +4,30 @@ import { City } from "../City";
 import { cash } from "../../utils/format";
 
 /**
- * Single offer card.
+ * Single offer card. Shows edit/delete actions only to the offer owner.
  *
- * @param {{ offer: object, busy: boolean, onEdit: (o: object) => void, onDelete: (o: object) => void }} props
+ * @param {{
+ *   offer: object,
+ *   canManage: boolean,
+ *   busy: boolean,
+ *   onEdit: (o: object) => void,
+ *   onDelete: (o: object) => void,
+ * }} props
  */
-export function OfferCard({ offer: o, busy, onEdit, onDelete }) {
+export function OfferCard({ offer: o, canManage, busy, onEdit, onDelete }) {
   const details = [
     o.area_m2 != null && `${o.area_m2} m²`,
     o.floor != null && `${o.floor}. piętro`,
     o.rooms != null && `${o.rooms} pok.`,
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <article>
       <div className="art">
         <City variant={o.id - 1} />
-        <span>Ilustracja</span>
+        {canManage ? <span className="ownerbadge">Twoje</span> : <span>Ilustracja</span>}
       </div>
       <div className="pad">
         <small>
@@ -29,21 +37,22 @@ export function OfferCard({ offer: o, busy, onEdit, onDelete }) {
         <h3>{o.name}</h3>
         <strong className="price">{cash(o.price)}</strong>
         {details && <p className="offer-details">{details}</p>}
-        <p>Dojazd: {o.minutes} min</p>
-        <div className="cardactions">
-          <button className="link" onClick={() => onEdit(o)}>
-            Edytuj
-          </button>
-          <button
-            className="link"
-            disabled={busy}
-            onClick={() => {
-              if (confirm("Usunąć ofertę „" + o.name + "\"?")) onDelete(o);
-            }}
-          >
-            Usuń
-          </button>
-        </div>
+        {canManage && (
+          <div className="cardactions">
+            <button className="link" onClick={() => onEdit(o)}>
+              Edytuj
+            </button>
+            <button
+              className="link"
+              disabled={busy}
+              onClick={() => {
+                if (confirm("Usunąć ofertę „" + o.name + "”?")) onDelete(o);
+              }}
+            >
+              Usuń
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );

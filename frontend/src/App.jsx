@@ -9,6 +9,7 @@ import {
   defaultPreferences,
   PreferencesForm,
 } from "./components/ranking/PreferencesForm";
+import { AuthForm } from "./components/auth/AuthForm";
 import { Modal } from "./components/ui/Modal";
 import { TabSwitch } from "./components/ui/TabSwitch";
 import { api } from "./utils/format";
@@ -32,13 +33,18 @@ export default function App() {
   // Search / filter query
   const [query, setQuery] = useState(emptyQuery);
 
-  // Modal state: "" | "offer" | "prefs"
+  // Modal state: "" | "offer" | "prefs" | "auth"
   const [modal, setModal] = useState("");
+  const [authMode, setAuthMode] = useState("login");
+  const [authHint, setAuthHint] = useState("");
+  const [openOfferAfterAuth, setOpenOfferAfterAuth] = useState(false);
+
   const [editId, setEditId] = useState(null);
   const [offer, setOffer] = useState(blankOffer);
   const [pref, setPref] = useState(defaultPreferences);
 
   const resultsRef = useRef(null);
+  const currentUser = state?.user ?? null;
 
   // ─── API helpers ────────────────────────────────────────────────────────────
 
@@ -68,7 +74,23 @@ export default function App() {
 
   // ─── Handlers ───────────────────────────────────────────────────────────────
 
+  function openAuth(mode = "login", hint = "", afterOffer = false) {
+    setError("");
+    setAuthMode(mode);
+    setAuthHint(hint);
+    setOpenOfferAfterAuth(afterOffer);
+    setModal("auth");
+  }
+
   function openAddOffer() {
+    if (!currentUser) {
+      openAuth(
+        "login",
+        "Zaloguj się lub załóż konto, aby dodać ogłoszenie.",
+        true,
+      );
+      return;
+    }
     setError("");
     setEditId(null);
     setOffer(blankOffer);
@@ -76,6 +98,10 @@ export default function App() {
   }
 
   function openEditOffer(o) {
+    if (!currentUser) {
+      openAuth("login", "Zaloguj się, aby edytować ogłoszenie.");
+      return;
+    }
     setError("");
     setEditId(o.id);
     setOffer({
@@ -111,6 +137,8 @@ export default function App() {
     if (!busy) {
       setModal("");
       setError("");
+      setAuthHint("");
+      setOpenOfferAfterAuth(false);
     }
   }
 
@@ -118,6 +146,33 @@ export default function App() {
     setQuery(q);
     setTab("offers");
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function handleAuthSubmit({ mode, email, password }) {
+    run(async () => {
+      await api(mode === "register" ? "auth/register" : "auth/login", "POST", {
+        email,
+        password,
+      });
+      await load();
+      const shouldOpenOffer = openOfferAfterAuth;
+      setAuthHint("");
+      setOpenOfferAfterAuth(false);
+      if (shouldOpenOffer) {
+        setEditId(null);
+        setOffer(blankOffer);
+        setModal("offer");
+      } else {
+        setModal("");
+      }
+    });
+  }
+
+  async function handleLogout() {
+    run(async () => {
+      await api("auth/logout", "POST");
+      await load();
+    });
   }
 
   async function handleDeleteOffer(o) {
@@ -172,14 +227,24 @@ export default function App() {
     });
   }
 
+  function modalTitle() {
+    if (modal === "prefs") return "Profil preferencji";
+    if (modal === "auth") return authMode === "register" ? "Załóż konto" : "Zaloguj się";
+    return editId === null ? "Dodaj ogłoszenie" : "Edytuj ogłoszenie";
+  }
+
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   return (
     <>
       <Header
+        user={currentUser}
         onAddOffer={openAddOffer}
         onPreferences={openPreferences}
+        onLogin={() => openAuth("login")}
+        onLogout={handleLogout}
         canPreferences={!!state}
+        busy={busy}
       />
 
       <main>
@@ -209,6 +274,7 @@ export default function App() {
           {state && tab === "offers" && (
             <OfferList
               offers={state.offers}
+              currentUser={currentUser}
               query={query}
               busy={busy}
               onEdit={openEditOffer}
@@ -226,31 +292,37 @@ export default function App() {
       <Footer />
 
       {modal && (
-        <Modal
-          close={closeModal}
-          title={
-            modal === "prefs"
-              ? "Profil preferencji"
-              : editId === null
-                ? "Dodaj ogłoszenie"
-                : "Edytuj ogłoszenie"
-          }
-        >
+        <Modal close={closeModal} title={modalTitle()}>
           {error && <p role="alert">{error}</p>}
 
-          {modal === "prefs" ? (
+          {modal === "prefs" && (
             <PreferencesForm
               value={pref}
               onChange={setPref}
               onSubmit={handleSavePreferences}
               busy={busy}
             />
-          ) : (
+          )}
+
+          {modal === "offer" && (
             <OfferForm
               value={offer}
               onChange={setOffer}
               onSubmit={handleSaveOffer}
               busy={busy}
+            />
+          )}
+
+          {modal === "auth" && (
+            <AuthForm
+              mode={authMode}
+              onModeChange={(next) => {
+                setError("");
+                setAuthMode(next);
+              }}
+              hint={authHint}
+              busy={busy}
+              onSubmit={handleAuthSubmit}
             />
           )}
         </Modal>

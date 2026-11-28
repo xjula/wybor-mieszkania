@@ -11,6 +11,7 @@ export const fold = (s) =>
 export async function api(path, method = "GET", data) {
   const r = await fetch("/api/" + path, {
     method,
+    credentials: "same-origin",
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
   });
