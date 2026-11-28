@@ -340,10 +340,8 @@ export default function App() {
         user={currentUser}
         onHome={() => navigateHome()}
         onAddOffer={openAddOffer}
-        onPreferences={openPreferences}
         onLogin={() => openAuth("login")}
         onLogout={handleLogout}
-        canPreferences={!!state}
         busy={busy}
       />
 
@@ -367,7 +365,6 @@ export default function App() {
             <section className="list" ref={resultsRef}>
               <div className="sectionhead">
                 <div>
-                  <div className="eyebrow">TWOJA LISTA</div>
                   <h2>
                     {tab === "offers"
                       ? "Mieszkania na sprzedaż"

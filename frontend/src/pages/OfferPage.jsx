@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import { OfferGallery } from "../components/ui/OfferGallery";
+import { LocationMap } from "../components/ui/LocationMap";
 import { Button } from "../components/ui/Button";
 import { cash } from "../utils/format";
 
@@ -171,6 +172,13 @@ export function OfferPage({
             </div>
 
             <div className="offerpage-card">
+              <div className="eyebrow prefsection-title">OPIS OGŁOSZENIA</div>
+              <p className={o.description ? "detail-desc-text" : "detail-desc-empty"}>
+                {o.description || "Autor nie dodał jeszcze opisu dla tego mieszkania."}
+              </p>
+            </div>
+
+            <div className="offerpage-card">
               <div className="eyebrow prefsection-title">MIESZKANIE NA SPRZEDAŻ</div>
               <dl className="offerpage-table">
                 <div>
@@ -235,13 +243,6 @@ export function OfferPage({
                   </dd>
                 </div>
               </dl>
-            </div>
-
-            <div className="offerpage-card">
-              <div className="eyebrow prefsection-title">OPIS OGŁOSZENIA</div>
-              <p className={o.description ? "detail-desc-text" : "detail-desc-empty"}>
-                {o.description || "Autor nie dodał jeszcze opisu dla tego mieszkania."}
-              </p>
             </div>
 
             {canManage && (
@@ -316,6 +317,8 @@ export function OfferPage({
                 </div>
               </div>
             </div>
+
+            <LocationMap location={o.location} />
           </aside>
         </div>
       </div>

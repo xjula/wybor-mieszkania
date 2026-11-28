@@ -1,23 +1,15 @@
 import React from "react";
-import {
-  Home,
-  LogIn,
-  LogOut,
-  SlidersHorizontal,
-  User,
-} from "lucide-react";
+import { Home, LogIn, LogOut, User } from "lucide-react";
 
 /**
- * Top navigation bar with branding, preferences, add offer, and account controls.
+ * Top navigation bar with branding, add offer, and account controls.
  *
  * @param {{
  *   user: { id: number, email: string } | null,
  *   onHome: () => void,
  *   onAddOffer: () => void,
- *   onPreferences: () => void,
  *   onLogin: () => void,
  *   onLogout: () => void,
- *   canPreferences: boolean,
  *   busy: boolean,
  * }} props
  */
@@ -25,10 +17,8 @@ export function Header({
   user,
   onHome,
   onAddOffer,
-  onPreferences,
   onLogin,
   onLogout,
-  canPreferences,
   busy,
 }) {
   return (
@@ -53,15 +43,6 @@ export function Header({
         <div className="actions">
           <button className="outline" onClick={onAddOffer}>
             ＋ Dodaj ogłoszenie
-          </button>
-          <button
-            className="circle"
-            title="Profil preferencji"
-            aria-label="Otwórz profil preferencji"
-            disabled={!canPreferences}
-            onClick={onPreferences}
-          >
-            <SlidersHorizontal size={18} />
           </button>
           {user ? (
             <div className="userchip">

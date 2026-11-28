@@ -843,6 +843,9 @@ dialog.modal-wide {
 .offerpage-contact-col {
   position: sticky;
   top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 .offerpage-hero {
   border-radius: 18px;
@@ -974,6 +977,46 @@ dialog.modal-wide {
   font-size: 0.88rem;
   overflow-wrap: anywhere;
   text-align: center;
+}
+.map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.map-card .prefsection-title {
+  margin-bottom: 0;
+}
+.map-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.map-loc svg {
+  color: var(--forest);
+  flex-shrink: 0;
+}
+.map-frame {
+  width: 100%;
+  height: 240px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: #edf1e9;
+}
+.map-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.map-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
 }
 .offerpage-actions-inline {
   display: flex;
