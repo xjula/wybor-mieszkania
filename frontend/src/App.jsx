@@ -5,9 +5,12 @@ import { SearchBar } from "./components/search/SearchBar";
 import { OfferList } from "./components/offers/OfferList";
 import { blankOffer, OfferForm } from "./components/offers/OfferForm";
 import { RankingList } from "./components/ranking/RankingList";
+import {
+  defaultPreferences,
+  PreferencesForm,
+} from "./components/ranking/PreferencesForm";
 import { Modal } from "./components/ui/Modal";
 import { TabSwitch } from "./components/ui/TabSwitch";
-import { Button } from "./components/ui/Button";
 import { api } from "./utils/format";
 import "./style.css";
 
@@ -33,7 +36,7 @@ export default function App() {
   const [modal, setModal] = useState("");
   const [editId, setEditId] = useState(null);
   const [offer, setOffer] = useState(blankOffer);
-  const [pref, setPref] = useState({ budget: 500000, weight: 70 });
+  const [pref, setPref] = useState(defaultPreferences);
 
   const resultsRef = useRef(null);
 
@@ -59,7 +62,9 @@ export default function App() {
     });
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   // ─── Handlers ───────────────────────────────────────────────────────────────
 
@@ -87,12 +92,26 @@ export default function App() {
   function openPreferences() {
     if (!state) return;
     setError("");
-    setPref({ budget: state.budget, weight: state.weight });
+    setPref({
+      budget: state.budget,
+      min_area: state.min_area ?? "",
+      min_rooms: state.min_rooms ?? "",
+      preferred_location: state.preferred_location || "",
+      exclude_ground: Boolean(state.exclude_ground),
+      price_weight: state.price_weight ?? 40,
+      area_weight: state.area_weight ?? 30,
+      rooms_weight: state.rooms_weight ?? 20,
+      floor_weight: state.floor_weight ?? 10,
+      floor_pref: state.floor_pref || "low",
+    });
     setModal("prefs");
   }
 
   function closeModal() {
-    if (!busy) { setModal(""); setError(""); }
+    if (!busy) {
+      setModal("");
+      setError("");
+    }
   }
 
   function handleSearch(q) {
@@ -119,8 +138,8 @@ export default function App() {
           location: offer.location.trim(),
           price: Number(offer.price),
           area_m2: offer.area_m2 !== "" ? Number(offer.area_m2) : null,
-          floor:   offer.floor   !== "" ? Number(offer.floor)   : null,
-          rooms:   offer.rooms   !== "" ? Number(offer.rooms)   : null,
+          floor: offer.floor !== "" ? Number(offer.floor) : null,
+          rooms: offer.rooms !== "" ? Number(offer.rooms) : null,
         },
       );
       await load();
@@ -136,7 +155,15 @@ export default function App() {
     run(async () => {
       await api("preferences", "PUT", {
         budget: Number(pref.budget),
-        weight: Number(pref.weight),
+        min_area: pref.min_area !== "" ? Number(pref.min_area) : null,
+        min_rooms: pref.min_rooms !== "" ? Number(pref.min_rooms) : null,
+        preferred_location: (pref.preferred_location || "").trim(),
+        exclude_ground: Boolean(pref.exclude_ground),
+        price_weight: Number(pref.price_weight),
+        area_weight: Number(pref.area_weight),
+        rooms_weight: Number(pref.rooms_weight),
+        floor_weight: Number(pref.floor_weight),
+        floor_pref: pref.floor_pref,
       });
       await load();
       setModal("");
@@ -162,7 +189,11 @@ export default function App() {
           <div className="sectionhead">
             <div>
               <div className="eyebrow">TWOJA LISTA</div>
-              <h2>{tab === "offers" ? "Mieszkania na sprzedaż" : "Ranking dopasowania"}</h2>
+              <h2>
+                {tab === "offers"
+                  ? "Mieszkania na sprzedaż"
+                  : "Ranking dopasowania"}
+              </h2>
             </div>
             <TabSwitch tabs={TABS} active={tab} onChange={setTab} />
           </div>
@@ -208,32 +239,12 @@ export default function App() {
           {error && <p role="alert">{error}</p>}
 
           {modal === "prefs" ? (
-            <form onSubmit={handleSavePreferences}>
-              <p>Te ustawienia wpływają na ranking wszystkich mieszkań.</p>
-              <label>
-                Budżet maksymalny (zł)
-                <input
-                  type="number"
-                  min="1"
-                  max="9999999999"
-                  required
-                  value={pref.budget}
-                  onChange={(e) => setPref({ ...pref, budget: e.target.value })}
-                />
-              </label>
-              <label>
-                Waga ceny: {pref.weight}%
-                <input
-                  type="range"
-                  value={pref.weight}
-                  onChange={(e) => setPref({ ...pref, weight: +e.target.value })}
-                />
-              </label>
-              <p>Waga dojazdu: {100 - pref.weight}%</p>
-              <Button variant="primary" disabled={busy}>
-                Zastosuj preferencje
-              </Button>
-            </form>
+            <PreferencesForm
+              value={pref}
+              onChange={setPref}
+              onSubmit={handleSavePreferences}
+              busy={busy}
+            />
           ) : (
             <OfferForm
               value={offer}

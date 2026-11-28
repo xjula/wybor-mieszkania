@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 class PostgresStore:
     def connect(self):
         import psycopg
@@ -22,15 +23,19 @@ class PostgresStore:
 
     def state(self):
         with self.connect() as conn:
-            return conn.execute("""
-                SELECT budget, price_weight AS weight,
-                    COALESCE((SELECT json_agg(o ORDER BY id) FROM offers o), '[]'::json) AS offers
+            row = conn.execute("""
+                SELECT budget, min_area, min_rooms, preferred_location, exclude_ground,
+                       price_weight, area_weight, rooms_weight, floor_weight, floor_pref,
+                       COALESCE((SELECT json_agg(o ORDER BY id) FROM offers o), '[]'::json) AS offers
                 FROM preferences WHERE id=1
             """).fetchone()
+            if row and row.get("min_area") is not None:
+                row["min_area"] = float(row["min_area"])
+            return row
 
     def save_offer(self, data, offer_id=None):
         args = (
-            data["name"], data["price"], data["minutes"], data["location"],
+            data["name"], data["price"], data.get("minutes", 0), data["location"],
             data.get("area_m2"), data.get("floor"), data.get("rooms"),
         )
         with self.connect() as conn:
@@ -49,6 +54,20 @@ class PostgresStore:
         with self.connect() as conn:
             return conn.execute("DELETE FROM offers WHERE id=%s", (offer_id,)).rowcount == 1
 
-    def preferences(self, budget, weight):
+    def preferences(self, data):
         with self.connect() as conn:
-            conn.execute("UPDATE preferences SET budget=%s,price_weight=%s WHERE id=1", (budget, weight))
+            conn.execute(
+                """
+                UPDATE preferences
+                SET budget=%s, min_area=%s, min_rooms=%s, preferred_location=%s,
+                    exclude_ground=%s, price_weight=%s, area_weight=%s,
+                    rooms_weight=%s, floor_weight=%s, floor_pref=%s
+                WHERE id=1
+                """,
+                (
+                    data["budget"], data["min_area"], data["min_rooms"],
+                    data["preferred_location"], data["exclude_ground"],
+                    data["price_weight"], data["area_weight"],
+                    data["rooms_weight"], data["floor_weight"], data["floor_pref"],
+                ),
+            )

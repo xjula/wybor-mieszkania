@@ -1,5 +1,5 @@
 import React from "react";
-import { Home } from "lucide-react";
+import { Home, User } from "lucide-react";
 
 /**
  * Top navigation bar with branding and action buttons.
@@ -27,20 +27,7 @@ export function Header({ onAddOffer, onPreferences, canPreferences }) {
             disabled={!canPreferences}
             onClick={onPreferences}
           >
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="8" r="3.5" />
-              <path d="M4 21a8 8 0 0 1 16 0" />
-            </svg>
+            <User size={20} />
           </button>
         </div>
       </div>

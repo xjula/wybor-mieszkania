@@ -366,7 +366,7 @@ footer {
   font-size: 0.83rem;
 }
 dialog {
-  width: min(450px, 94vw);
+  width: min(520px, 94vw);
   border: 1px solid var(--rule);
   border-radius: 18px;
   padding: 0;
@@ -408,6 +408,75 @@ dialog input,
 }
 input[type="range"] {
   accent-color: var(--forest);
+}
+.prefshint {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.prefsection {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 14px 14px 4px;
+  margin: 0 0 16px;
+}
+.prefsection legend {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--forest);
+  padding: 0 6px;
+}
+.prefgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.checkboxrow {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 12px;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+.checkboxrow input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--forest);
+}
+.weighthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.weightrow input[type="range"] {
+  padding: 0;
+  border: 0;
+  margin: 4px 0 12px;
+}
+.floorpref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+}
+.floorpref small {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.weightsummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0 0 10px;
 }
 [role="alert"] {
   color: #943819;

@@ -4,13 +4,27 @@ CREATE TABLE IF NOT EXISTS preferences (
   budget bigint NOT NULL CHECK(budget BETWEEN 1 AND 9999999999),
   price_weight integer NOT NULL CHECK(price_weight BETWEEN 0 AND 100)
 );
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS area_weight integer NOT NULL DEFAULT 30 CHECK(area_weight BETWEEN 0 AND 100);
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS rooms_weight integer NOT NULL DEFAULT 20 CHECK(rooms_weight BETWEEN 0 AND 100);
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS floor_weight integer NOT NULL DEFAULT 10 CHECK(floor_weight BETWEEN 0 AND 100);
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS floor_pref varchar(8) NOT NULL DEFAULT 'low' CHECK(floor_pref IN ('low', 'high'));
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS min_area numeric(7,2) CHECK(min_area IS NULL OR min_area > 0);
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS min_rooms smallint CHECK(min_rooms IS NULL OR min_rooms BETWEEN 1 AND 20);
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS preferred_location varchar(120) NOT NULL DEFAULT '';
+ALTER TABLE preferences ADD COLUMN IF NOT EXISTS exclude_ground boolean NOT NULL DEFAULT false;
+
+INSERT INTO preferences (id, budget, price_weight, area_weight, rooms_weight, floor_weight)
+VALUES (1, 500000, 40, 30, 20, 10)
+ON CONFLICT (id) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS offers (
   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name varchar(80) NOT NULL CHECK(length(trim(name))>0),
   price bigint NOT NULL CHECK(price BETWEEN 1 AND 9999999999),
-  minutes integer NOT NULL CHECK(minutes BETWEEN 0 AND 1440)
+  minutes integer NOT NULL DEFAULT 0 CHECK(minutes BETWEEN 0 AND 1440)
 );
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS location varchar(120) NOT NULL DEFAULT '';
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS area_m2 numeric(7,2) CHECK(area_m2 IS NULL OR area_m2 > 0);
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS floor smallint CHECK(floor IS NULL OR floor BETWEEN -2 AND 200);
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS rooms smallint CHECK(rooms IS NULL OR rooms BETWEEN 1 AND 20);
+COMMIT;
