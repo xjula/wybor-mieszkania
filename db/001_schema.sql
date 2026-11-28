@@ -55,5 +55,13 @@ ALTER TABLE offers ADD COLUMN IF NOT EXISTS contact_name varchar(120) NOT NULL D
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS contact_phone varchar(32) NOT NULL DEFAULT '';
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS contact_email varchar(120) NOT NULL DEFAULT '';
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS extras jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS user_id integer REFERENCES users(id) ON DELETE SET NULL;
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  offer_id integer NOT NULL REFERENCES offers(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, offer_id)
+);
 COMMIT;

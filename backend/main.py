@@ -169,7 +169,8 @@ def create_app(store):
     @app.get("/api/state")
     def state(user=Depends(current_user)):
         s = store.state()
-        return {**s, **evaluate(s["offers"], s), "user": user}
+        favorites = store.get_favorites(user["id"]) if user else []
+        return {**s, **evaluate(s["offers"], s), "user": user, "favorites": favorites}
 
     @app.post("/api/offers", status_code=201)
     def add(offer: Offer, user=Depends(require_user)):
@@ -193,6 +194,16 @@ def create_app(store):
             raise HTTPException(403, "Możesz usuwać tylko własne ogłoszenia.")
         store.delete_offer(offer_id)
         return {"deleted": True}
+
+    @app.post("/api/offers/{offer_id}/favorite")
+    def add_favorite(offer_id: int, user=Depends(require_user)):
+        if store.get_offer(offer_id) is None:
+            raise HTTPException(404, "Nie znaleziono mieszkania.")
+        return {"favorites": store.add_favorite(user["id"], offer_id)}
+
+    @app.delete("/api/offers/{offer_id}/favorite")
+    def remove_favorite(offer_id: int, user=Depends(require_user)):
+        return {"favorites": store.remove_favorite(user["id"], offer_id)}
 
     @app.put("/api/preferences")
     def prefs(data: Preferences):

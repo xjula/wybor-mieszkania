@@ -153,6 +153,32 @@ class PostgresStore:
         with self.connect() as conn:
             return conn.execute("DELETE FROM offers WHERE id=%s", (offer_id,)).rowcount == 1
 
+    # ─── Favorites ─────────────────────────────────────────────────────────────
+
+    def get_favorites(self, user_id: int) -> list[int]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT offer_id FROM favorites WHERE user_id=%s ORDER BY created_at DESC",
+                (user_id,),
+            ).fetchall()
+            return [r["offer_id"] for r in rows]
+
+    def add_favorite(self, user_id: int, offer_id: int) -> list[int]:
+        with self.connect() as conn:
+            conn.execute(
+                "INSERT INTO favorites(user_id, offer_id) VALUES(%s, %s) ON CONFLICT DO NOTHING",
+                (user_id, offer_id),
+            )
+        return self.get_favorites(user_id)
+
+    def remove_favorite(self, user_id: int, offer_id: int) -> list[int]:
+        with self.connect() as conn:
+            conn.execute(
+                "DELETE FROM favorites WHERE user_id=%s AND offer_id=%s",
+                (user_id, offer_id),
+            )
+        return self.get_favorites(user_id)
+
     def preferences(self, data):
         with self.connect() as conn:
             conn.execute(

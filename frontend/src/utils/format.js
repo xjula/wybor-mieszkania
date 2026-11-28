@@ -1,6 +1,31 @@
 export const cash = (n) => n.toLocaleString("pl-PL") + " zł";
 export const points = (n) =>
-  n.toLocaleString("pl-PL", { maximumFractionDigits: 3 });
+  n.toLocaleString("pl-PL", {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  });
+
+export function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("pl-PL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export function formatShortDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("pl-PL", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
 export const fold = (s) =>
   String(s || "")
     .toLocaleLowerCase("pl")

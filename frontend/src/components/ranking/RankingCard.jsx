@@ -1,6 +1,7 @@
 import React from "react";
 import { DoorOpen, Layers, MapPin, Maximize2, Trophy } from "lucide-react";
 import { ImageCarousel } from "../ui/ImageCarousel";
+import { FavoriteButton } from "../ui/FavoriteButton";
 import { cash, points } from "../../utils/format";
 
 function formatFloor(floor) {
@@ -19,7 +20,12 @@ function formatFloor(floor) {
  *   onSelect?: (o: object) => void,
  * }} props
  */
-export function RankingCard({ offer: o, onSelect }) {
+export function RankingCard({
+  offer: o,
+  isFavorite = false,
+  onToggleFavorite,
+  onSelect,
+}) {
   const isFirst = o.place === 1;
 
   function handleKeyDown(e) {
@@ -52,6 +58,15 @@ export function RankingCard({ offer: o, onSelect }) {
         fallbackSeed={o.id - 1}
         size="card"
         stopPropagation
+        topLeft={
+          onToggleFavorite ? (
+            <FavoriteButton
+              active={isFavorite}
+              onToggle={() => onToggleFavorite(o.id)}
+              stopPropagation
+            />
+          ) : null
+        }
         badge={!o.images?.length ? <span>Ilustracja</span> : null}
       />
 

@@ -1,6 +1,7 @@
 import React from "react";
 import {
   ArrowLeft,
+  Calendar,
   CheckCircle2,
   DoorOpen,
   Layers,
@@ -14,8 +15,9 @@ import {
 } from "lucide-react";
 import { OfferGallery } from "../components/ui/OfferGallery";
 import { LocationMap } from "../components/ui/LocationMap";
+import { FavoriteButton } from "../components/ui/FavoriteButton";
 import { Button } from "../components/ui/Button";
-import { cash } from "../utils/format";
+import { cash, formatDate } from "../utils/format";
 
 function formatFloor(floor) {
   if (floor == null) return "Nie podano";
@@ -46,6 +48,8 @@ export function OfferPage({
   offer: o,
   loading,
   canManage,
+  isFavorite = false,
+  onToggleFavorite,
   busy,
   onBack,
   onEdit,
@@ -92,6 +96,8 @@ export function OfferPage({
     o.contact_name ||
     (contactEmail ? contactEmail.split("@")[0] : "Ogłoszeniodawca");
 
+  const addedDate = formatDate(o.created_at);
+
   return (
     <section className="offerpage">
       <div className="offerpage-top">
@@ -99,15 +105,30 @@ export function OfferPage({
           <ArrowLeft size={16} />
           Wróć do listy ogłoszeń
         </button>
+        {onToggleFavorite && (
+          <FavoriteButton
+            variant="pill"
+            active={isFavorite}
+            onToggle={() => onToggleFavorite(o.id)}
+          />
+        )}
       </div>
 
       <div className="offerpage-header">
         <div className="eyebrow">MIESZKANIE NA SPRZEDAŻ</div>
         <h1>{o.name}</h1>
-        <p className="offerpage-loc">
-          <MapPin size={16} />
-          {o.location || "Brak podanej lokalizacji"}
-        </p>
+        <div className="offerpage-meta-row">
+          <p className="offerpage-loc">
+            <MapPin size={16} />
+            {o.location || "Brak podanej lokalizacji"}
+          </p>
+          {addedDate && (
+            <span className="offerpage-date">
+              <Calendar size={15} />
+              Dodano: {addedDate}
+            </span>
+          )}
+        </div>
         <div className="offerpage-pricebar">
           <strong className="offerpage-price">{cash(o.price)}</strong>
           {pricePerM2 != null && (
@@ -221,6 +242,12 @@ export function OfferPage({
                   <dt>Dostępne od:</dt>
                   <dd>{o.available_from || "Nie podano"}</dd>
                 </div>
+                {addedDate && (
+                  <div>
+                    <dt>Data dodania:</dt>
+                    <dd>{addedDate}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Typ ogłoszeniodawcy:</dt>
                   <dd>{o.advertiser_type || "Nie podano"}</dd>

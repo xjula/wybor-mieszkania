@@ -16,12 +16,18 @@ import { OfferPage } from "./pages/OfferPage";
 import { api } from "./utils/format";
 import "./style.css";
 
-const TABS = [
-  ["offers", "Ogłoszenia"],
-  ["ranking", "Ranking SAW"],
-];
-
+const GUEST_FAVS_KEY = "tm_favorites";
 const emptyQuery = { location: "", max: "", minArea: "", floor: "", minRooms: "" };
+
+function loadGuestFavorites() {
+  try {
+    const raw = window.localStorage.getItem(GUEST_FAVS_KEY);
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed.filter((id) => Number.isInteger(id)) : [];
+  } catch {
+    return [];
+  }
+}
 
 function parseOfferIdFromPath(pathname) {
   const match = /^\/offers\/(\d+)\/?$/.exec(pathname || "");
@@ -41,8 +47,10 @@ export default function App() {
   // Tabs
   const [tab, setTab] = useState("offers");
 
-  // Search / filter query
+  // Search / filter / sort
   const [query, setQuery] = useState(emptyQuery);
+  const [sortBy, setSortBy] = useState("date_desc");
+  const [guestFavorites, setGuestFavorites] = useState(loadGuestFavorites);
 
   // Modal state: "" | "offer" | "prefs" | "auth"
   const [modal, setModal] = useState("");
@@ -56,6 +64,22 @@ export default function App() {
 
   const resultsRef = useRef(null);
   const currentUser = state?.user ?? null;
+  const favoriteIds = currentUser
+    ? state?.favorites || []
+    : guestFavorites.filter((id) => state?.offers?.some((o) => o.id === id));
+
+  const tabs = [
+    ["offers", "Ogłoszenia"],
+    ["ranking", "Ranking SAW"],
+    [
+      "favorites",
+      favoriteIds.length ? `Polubione (${favoriteIds.length})` : "Polubione",
+    ],
+  ];
+
+  const favoriteOffers = (state?.offers || []).filter((o) =>
+    favoriteIds.includes(o.id),
+  );
 
   const activeOffer =
     routeOfferId != null
@@ -244,6 +268,40 @@ export default function App() {
     });
   }
 
+  async function handleToggleFavorite(offerId) {
+    const isFav = favoriteIds.includes(offerId);
+    if (!currentUser) {
+      const next = isFav
+        ? guestFavorites.filter((id) => id !== offerId)
+        : [offerId, ...guestFavorites.filter((id) => id !== offerId)];
+      setGuestFavorites(next);
+      try {
+        window.localStorage.setItem(GUEST_FAVS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return;
+    }
+
+    const optimistic = isFav
+      ? favoriteIds.filter((id) => id !== offerId)
+      : [offerId, ...favoriteIds];
+    setState((prev) => (prev ? { ...prev, favorites: optimistic } : prev));
+
+    try {
+      const res = await api(
+        `offers/${offerId}/favorite`,
+        isFav ? "DELETE" : "POST",
+      );
+      setState((prev) =>
+        prev ? { ...prev, favorites: res.favorites || [] } : prev,
+      );
+    } catch (e) {
+      setState((prev) => (prev ? { ...prev, favorites: favoriteIds } : prev));
+      setError(e.message);
+    }
+  }
+
   async function handleDeleteOffer(o) {
     run(async () => {
       await api("offers/" + o.id, "DELETE");
@@ -353,6 +411,8 @@ export default function App() {
             canManage={Boolean(
               currentUser && activeOffer && activeOffer.user_id === currentUser.id,
             )}
+            isFavorite={Boolean(activeOffer && favoriteIds.includes(activeOffer.id))}
+            onToggleFavorite={handleToggleFavorite}
             busy={busy}
             onBack={() => navigateHome()}
             onEdit={openEditOffer}
@@ -368,10 +428,12 @@ export default function App() {
                   <h2>
                     {tab === "offers"
                       ? "Mieszkania na sprzedaż"
-                      : "Ranking dopasowania"}
+                      : tab === "ranking"
+                        ? "Ranking dopasowania"
+                        : "Polubione oferty"}
                   </h2>
                 </div>
-                <TabSwitch tabs={TABS} active={tab} onChange={setTab} />
+                <TabSwitch tabs={tabs} active={tab} onChange={setTab} />
               </div>
 
               {!modal && error && (
@@ -386,7 +448,11 @@ export default function App() {
                 <OfferList
                   offers={state.offers}
                   currentUser={currentUser}
+                  favoriteIds={favoriteIds}
+                  onToggleFavorite={handleToggleFavorite}
                   query={query}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
                   busy={busy}
                   onSelect={(o) => navigateToOffer(o.id)}
                   onEdit={openEditOffer}
@@ -398,8 +464,28 @@ export default function App() {
               {state && tab === "ranking" && (
                 <RankingList
                   state={state}
+                  favoriteIds={favoriteIds}
+                  onToggleFavorite={handleToggleFavorite}
                   onChangePreferences={openPreferences}
                   onSelect={(o) => navigateToOffer(o.id)}
+                />
+              )}
+
+              {state && tab === "favorites" && (
+                <OfferList
+                  offers={favoriteOffers}
+                  currentUser={currentUser}
+                  favoriteIds={favoriteIds}
+                  onToggleFavorite={handleToggleFavorite}
+                  query={query}
+                  sortBy={sortBy}
+                  onSortChange={setSortBy}
+                  emptyMessage="Nie masz jeszcze polubionych ofert. Kliknij serduszko na dowolnym ogłoszeniu, aby dodać je tutaj."
+                  busy={busy}
+                  onSelect={(o) => navigateToOffer(o.id)}
+                  onEdit={openEditOffer}
+                  onDelete={handleDeleteOffer}
+                  onClearQuery={() => setQuery(emptyQuery)}
                 />
               )}
             </section>

@@ -74,6 +74,7 @@ class MemoryStore:
         self.prefs = base_prefs()
         self.users = {}
         self.sessions = {}
+        self.favs = {}
 
     def create_user(self, email, password_hash):
         if any(u["email"] == email for u in self.users.values()):
@@ -121,6 +122,20 @@ class MemoryStore:
 
     def delete_offer(self, i):
         return self.rows.pop(i, None) is not None
+
+    def get_favorites(self, uid):
+        return list(self.favs.get(uid, []))
+
+    def add_favorite(self, uid, oid):
+        cur = self.favs.setdefault(uid, [])
+        if oid not in cur:
+            cur.insert(0, oid)
+        return list(cur)
+
+    def remove_favorite(self, uid, oid):
+        cur = [x for x in self.favs.get(uid, []) if x != oid]
+        self.favs[uid] = cur
+        return list(cur)
 
     def preferences(self, data):
         self.prefs = dict(data)

@@ -23,6 +23,7 @@ export function ImageCarousel({
   alt,
   fallbackSeed = 0,
   badge,
+  topLeft,
   size = "card",
   showThumbnails = false,
   enableKeyboard = false,
@@ -115,6 +116,8 @@ export function ImageCarousel({
             </button>
           </>
         )}
+
+        {topLeft && <div className="carousel-topleft">{topLeft}</div>}
 
         {badge && <div className="carousel-badge">{badge}</div>}
 

@@ -1,7 +1,8 @@
 import React from "react";
 import { MapPin } from "lucide-react";
 import { ImageCarousel } from "../ui/ImageCarousel";
-import { cash } from "../../utils/format";
+import { FavoriteButton } from "../ui/FavoriteButton";
+import { cash, formatShortDate } from "../../utils/format";
 
 /**
  * Single offer card with scrollable image carousel.
@@ -20,6 +21,8 @@ import { cash } from "../../utils/format";
 export function OfferCard({
   offer: o,
   canManage,
+  isFavorite = false,
+  onToggleFavorite,
   busy,
   onSelect,
   onEdit,
@@ -55,6 +58,15 @@ export function OfferCard({
         fallbackSeed={o.id - 1}
         size="card"
         stopPropagation
+        topLeft={
+          onToggleFavorite ? (
+            <FavoriteButton
+              active={isFavorite}
+              onToggle={() => onToggleFavorite(o.id)}
+              stopPropagation
+            />
+          ) : null
+        }
         badge={
           canManage ? (
             <span className="ownerbadge">Twoje</span>
@@ -71,6 +83,11 @@ export function OfferCard({
         <h3>{o.name}</h3>
         <strong className="price">{cash(o.price)}</strong>
         {details && <p className="offer-details">{details}</p>}
+        {o.created_at && (
+          <small className="offer-date">
+            Dodano: {formatShortDate(o.created_at)}
+          </small>
+        )}
         <div className="cardactions">
           <button
             type="button"

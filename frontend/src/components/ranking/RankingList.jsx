@@ -18,7 +18,14 @@ const CRITERIA = [
  *   onSelect?: (o: object) => void,
  * }} props
  */
-export function RankingList({ state: s, onChangePreferences, onSelect }) {
+export function RankingList({
+  state: s,
+  favoriteIds = [],
+  onToggleFavorite,
+  onChangePreferences,
+  onSelect,
+}) {
+  const favoriteSet = new Set(favoriteIds);
   const weights = s.weights_pct || {
     price: s.price_weight ?? 40,
     area: s.area_weight ?? 30,
@@ -61,7 +68,13 @@ export function RankingList({ state: s, onChangePreferences, onSelect }) {
       {s.ranked.length > 0 ? (
         <div className="rank-cards">
           {s.ranked.map((o) => (
-            <RankingCard key={o.id} offer={o} onSelect={onSelect} />
+            <RankingCard
+              key={o.id}
+              offer={o}
+              isFavorite={favoriteSet.has(o.id)}
+              onToggleFavorite={onToggleFavorite}
+              onSelect={onSelect}
+            />
           ))}
         </div>
       ) : (

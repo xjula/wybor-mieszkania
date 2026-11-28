@@ -295,15 +295,119 @@ footer {
   background: var(--forest);
   color: white;
 }
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 20px;
+}
 .summary {
-  margin: 12px 0 18px;
+  margin: 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+.sortdropdown {
+  position: relative;
+}
+.sorttrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 245px;
+  padding: 9px 14px;
+  border: 1px solid #c4cfc2;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px #1f3d270a;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+.sorttrigger:hover {
+  background: var(--paper);
+  border-color: #9fb3a5;
+}
+.sorttrigger.open {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px #184f411a;
+}
+.sorttrigger:focus,
+.sorttrigger:focus-visible {
+  outline: none;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px #184f411a;
+}
+.sorticon {
+  color: var(--forest);
+  flex-shrink: 0;
+}
+.sorttext {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+.sortchevron {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.sortchevron.open {
+  transform: rotate(180deg);
+}
+.sortmenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 14px 32px #14272026;
+}
+.sortoption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.12s ease;
+}
+.sortoption:hover {
+  background: #eef3eb;
+}
+.sortoption.active {
+  background: #e7efe2;
+  color: var(--forest);
+  font-weight: 650;
+}
+.sortoption:focus,
+.sortoption:focus-visible {
+  outline: none;
+  background: #eef3eb;
 }
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
 }
 article,
 .rank {
@@ -394,7 +498,7 @@ article,
 .rank-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
 }
 .rank-card {
   padding: 0;
@@ -809,13 +913,27 @@ dialog.modal-wide {
   letter-spacing: -0.04em;
   margin: 8px 0 10px;
 }
-.offerpage-loc {
+.offerpage-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.offerpage-loc,
+.offerpage-date {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 14px;
+  margin: 0;
   color: var(--muted);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
+}
+.offer-date {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 .offerpage-pricebar {
   display: flex;
@@ -1149,6 +1267,66 @@ dialog.modal-wide {
 }
 .offercard:hover .carousel-nav {
   opacity: 1;
+}
+.carousel-topleft {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+.fav-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffffcc;
+  background: #ffffffeb;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px #14272024;
+  transition:
+    transform 0.14s ease,
+    background 0.14s ease,
+    color 0.14s ease;
+}
+.fav-icon:hover {
+  transform: scale(1.08);
+  background: #fff;
+}
+.fav-icon.active {
+  color: #c84b31;
+  background: #fff;
+}
+.fav-icon:focus,
+.fav-icon:focus-visible,
+.fav-pill:focus,
+.fav-pill:focus-visible {
+  outline: none;
+}
+.fav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  border: 1px solid #c4cfc2;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+.fav-pill:hover {
+  background: #eef3eb;
+}
+.fav-pill.active {
+  color: #c84b31;
+  border-color: #e4b5aa;
+  background: #fdf2ef;
 }
 .carousel-badge {
   position: absolute;
