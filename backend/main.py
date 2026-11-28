@@ -74,6 +74,7 @@ class Offer(BaseModel):
                 src.startswith("https://")
                 or src.startswith("http://")
                 or src.startswith("data:image/")
+                or src.startswith("/offers/")
             ):
                 raise ValueError("Nieprawidłowy format zdjęcia.")
             cleaned.append(src)
