@@ -60,6 +60,9 @@ export const blankOffer = {
   ownership: "",
   available_from: "",
   advertiser_type: "",
+  contact_name: "",
+  contact_phone: "",
+  contact_email: "",
   extras: [],
   description: "",
   images: [],
@@ -330,6 +333,44 @@ export function OfferForm({ value = blankOffer, onChange, onSubmit, busy }) {
                 </option>
               ))}
             </select>
+          </label>
+        </div>
+      </section>
+
+      <section className="prefsection">
+        <div className="eyebrow prefsection-title">KONTAKT DO OGŁOSZENIODAWCY</div>
+
+        <label>
+          Imię i nazwisko lub nazwa biura
+          <input
+            type="text"
+            maxLength={120}
+            placeholder="np. Anna Kowalska"
+            value={value.contact_name ?? ""}
+            onChange={setField("contact_name")}
+          />
+        </label>
+
+        <div className="prefgrid">
+          <label>
+            Telefon
+            <input
+              type="tel"
+              maxLength={32}
+              placeholder="np. +48 501 234 567"
+              value={value.contact_phone ?? ""}
+              onChange={setField("contact_phone")}
+            />
+          </label>
+          <label>
+            Email kontaktowy
+            <input
+              type="email"
+              maxLength={120}
+              placeholder="np. anna@example.com"
+              value={value.contact_email ?? ""}
+              onChange={setField("contact_email")}
+            />
           </label>
         </div>
       </section>

@@ -142,7 +142,10 @@ export default function App() {
     }
     setError("");
     setEditId(null);
-    setOffer(blankOffer);
+    setOffer({
+      ...blankOffer,
+      contact_email: currentUser?.email || "",
+    });
     setModal("offer");
   }
 
@@ -168,6 +171,9 @@ export default function App() {
       ownership: o.ownership || "",
       available_from: o.available_from || "",
       advertiser_type: o.advertiser_type || "",
+      contact_name: o.contact_name || "",
+      contact_phone: o.contact_phone || "",
+      contact_email: o.contact_email || o.author_email || "",
       extras: Array.isArray(o.extras) ? o.extras : [],
       description: o.description || "",
       images: Array.isArray(o.images) ? o.images : [],
@@ -214,13 +220,16 @@ export default function App() {
         email,
         password,
       });
-      await load();
+      const nextState = await load();
       const shouldOpenOffer = openOfferAfterAuth;
       setAuthHint("");
       setOpenOfferAfterAuth(false);
       if (shouldOpenOffer) {
         setEditId(null);
-        setOffer(blankOffer);
+        setOffer({
+          ...blankOffer,
+          contact_email: nextState?.user?.email || email,
+        });
         setModal("offer");
       } else {
         setModal("");
@@ -267,6 +276,9 @@ export default function App() {
           ownership: (offer.ownership || "").trim(),
           available_from: (offer.available_from || "").trim(),
           advertiser_type: (offer.advertiser_type || "").trim(),
+          contact_name: (offer.contact_name || "").trim(),
+          contact_phone: (offer.contact_phone || "").trim(),
+          contact_email: (offer.contact_email || "").trim(),
           extras: Array.isArray(offer.extras) ? offer.extras : [],
           description: (offer.description || "").trim(),
           images: Array.isArray(offer.images) ? offer.images : [],

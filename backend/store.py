@@ -78,7 +78,14 @@ class PostgresStore:
             row = conn.execute("""
                 SELECT budget, min_area, min_rooms, preferred_location, exclude_ground,
                        price_weight, area_weight, rooms_weight, floor_weight, floor_pref,
-                       COALESCE((SELECT json_agg(o ORDER BY id) FROM offers o), '[]'::json) AS offers
+                       COALESCE((
+                           SELECT json_agg(
+                               to_jsonb(o) || jsonb_build_object('author_email', u.email)
+                               ORDER BY o.id
+                           )
+                           FROM offers o
+                           LEFT JOIN users u ON u.id = o.user_id
+                       ), '[]'::json) AS offers
                 FROM preferences WHERE id=1
             """).fetchone()
             if row and row.get("min_area") is not None:
@@ -111,6 +118,9 @@ class PostgresStore:
             data.get("ownership", ""),
             data.get("available_from", ""),
             data.get("advertiser_type", ""),
+            data.get("contact_name", ""),
+            data.get("contact_phone", ""),
+            data.get("contact_email", ""),
             extras_json,
             data.get("description", ""),
             images_json,
@@ -121,9 +131,10 @@ class PostgresStore:
                     "INSERT INTO offers("
                     "name,price,minutes,location,area_m2,floor,total_floors,rooms,"
                     "heating,rent,finish_state,market,ownership,available_from,"
-                    "advertiser_type,extras,description,images,user_id"
+                    "advertiser_type,contact_name,contact_phone,contact_email,"
+                    "extras,description,images,user_id"
                     ") VALUES("
-                    "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s::jsonb,%s"
+                    "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s::jsonb,%s"
                     ") RETURNING id",
                     (*args, user_id),
                 ).fetchone()
@@ -132,6 +143,7 @@ class PostgresStore:
                 "name=%s,price=%s,minutes=%s,location=%s,area_m2=%s,floor=%s,"
                 "total_floors=%s,rooms=%s,heating=%s,rent=%s,finish_state=%s,"
                 "market=%s,ownership=%s,available_from=%s,advertiser_type=%s,"
+                "contact_name=%s,contact_phone=%s,contact_email=%s,"
                 "extras=%s::jsonb,description=%s,images=%s::jsonb "
                 "WHERE id=%s RETURNING id",
                 (*args, offer_id),
