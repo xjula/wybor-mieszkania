@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Home,
-  LayoutGrid,
   LogIn,
   LogOut,
   SlidersHorizontal,
@@ -9,12 +8,11 @@ import {
 } from "lucide-react";
 
 /**
- * Top navigation bar with branding, all offers shortcut, preferences, add offer, and account controls.
+ * Top navigation bar with branding, preferences, add offer, and account controls.
  *
  * @param {{
  *   user: { id: number, email: string } | null,
  *   onHome: () => void,
- *   onShowAllOffers: () => void,
  *   onAddOffer: () => void,
  *   onPreferences: () => void,
  *   onLogin: () => void,
@@ -26,7 +24,6 @@ import {
 export function Header({
   user,
   onHome,
-  onShowAllOffers,
   onAddOffer,
   onPreferences,
   onLogin,
@@ -54,15 +51,6 @@ export function Header({
           Twoje<span>Mieszkanie</span>
         </a>
         <div className="actions">
-          <button
-            type="button"
-            className="circle"
-            title="Wszystkie ogłoszenia"
-            aria-label="Pokaż wszystkie ogłoszenia"
-            onClick={onShowAllOffers}
-          >
-            <LayoutGrid size={18} />
-          </button>
           <button className="outline" onClick={onAddOffer}>
             ＋ Dodaj ogłoszenie
           </button>

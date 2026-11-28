@@ -90,7 +90,6 @@ export function OfferPage({
           <ArrowLeft size={16} />
           Wróć do listy ogłoszeń
         </button>
-        <span className="offerpage-id">Oferta #{o.id}</span>
       </div>
 
       <div className="offerpage-header">

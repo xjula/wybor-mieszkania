@@ -43,7 +43,6 @@ export default function App() {
 
   // Search / filter query
   const [query, setQuery] = useState(emptyQuery);
-  const [searchKey, setSearchKey] = useState(0);
 
   // Modal state: "" | "offer" | "prefs" | "auth"
   const [modal, setModal] = useState("");
@@ -209,17 +208,6 @@ export default function App() {
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function handleShowAllOffers() {
-    setQuery(emptyQuery);
-    setSearchKey((k) => k + 1);
-    setTab("offers");
-    if (routeOfferId != null) {
-      navigateHome({ scrollToResults: true });
-    } else {
-      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
   async function handleAuthSubmit({ mode, email, password }) {
     run(async () => {
       await api(mode === "register" ? "auth/register" : "auth/login", "POST", {
@@ -339,7 +327,6 @@ export default function App() {
       <Header
         user={currentUser}
         onHome={() => navigateHome()}
-        onShowAllOffers={handleShowAllOffers}
         onAddOffer={openAddOffer}
         onPreferences={openPreferences}
         onLogin={() => openAuth("login")}
@@ -363,7 +350,7 @@ export default function App() {
           />
         ) : (
           <>
-            <SearchBar key={searchKey} onSearch={handleSearch} />
+            <SearchBar onSearch={handleSearch} />
 
             <section className="list" ref={resultsRef}>
               <div className="sectionhead">

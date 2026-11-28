@@ -649,10 +649,6 @@ dialog.modal-wide {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.offerpage-id {
-  font-size: 0.84rem;
-  color: var(--muted);
-}
 .offerpage-header {
   margin-bottom: 24px;
 }
