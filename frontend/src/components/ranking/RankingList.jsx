@@ -1,5 +1,6 @@
 import React from "react";
-import { cash, points } from "../../utils/format";
+import { cash } from "../../utils/format";
+import { RankingCard } from "./RankingCard";
 
 const CRITERIA = [
   ["price", "Cena"],
@@ -9,11 +10,15 @@ const CRITERIA = [
 ];
 
 /**
- * SAW ranking panel showing scored offers and excluded ones.
+ * SAW ranking panel showing scored offer cards and excluded offers.
  *
- * @param {{ state: object, onChangePreferences: () => void }} props
+ * @param {{
+ *   state: object,
+ *   onChangePreferences: () => void,
+ *   onSelect?: (o: object) => void,
+ * }} props
  */
-export function RankingList({ state: s, onChangePreferences }) {
+export function RankingList({ state: s, onChangePreferences, onSelect }) {
   const weights = s.weights_pct || {
     price: s.price_weight ?? 40,
     area: s.area_weight ?? 30,
@@ -32,58 +37,53 @@ export function RankingList({ state: s, onChangePreferences }) {
   const activeWeights = CRITERIA.filter(([key]) => (weights[key] || 0) > 0);
 
   return (
-    <div className="rank">
-      <p>
-        <strong>Wymagania:</strong> {hardSummary.join(" · ")}
-      </p>
-      <p>
-        <strong>Wagi SAW:</strong>{" "}
-        {activeWeights
-          .map(([key, label]) => `${label} ${weights[key]}%`)
-          .join(" · ")}{" "}
-        ({s.floor_pref === "high" ? "wyższe piętro lepiej" : "niższe piętro lepiej"}){" "}
-        <button className="link" onClick={onChangePreferences}>
-          Zmień preferencje
-        </button>
-      </p>
+    <div className="rank-wrap">
+      <div className="rank-summary">
+        <p>
+          <strong>Wymagania:</strong> {hardSummary.join(" · ")}
+        </p>
+        <p>
+          <strong>Preferencje:</strong>{" "}
+          {activeWeights
+            .map(([key, label]) => `${label} ${weights[key]}%`)
+            .join(" · ")}{" "}
+          ({s.floor_pref === "high" ? "wyższe piętro lepiej" : "niższe piętro lepiej"}){" "}
+          <button
+            type="button"
+            className="link"
+            onClick={onChangePreferences}
+          >
+            Zmień preferencje
+          </button>
+        </p>
+      </div>
 
-      {s.ranked.map((o) => {
-        const specs = [
-          cash(o.price),
-          o.area_m2 != null && `${o.area_m2} m²`,
-          o.rooms != null && `${o.rooms} pok.`,
-          o.floor != null && `${o.floor}. piętro`,
-        ].filter(Boolean);
+      {s.ranked.length > 0 ? (
+        <div className="rank-cards">
+          {s.ranked.map((o) => (
+            <RankingCard key={o.id} offer={o} onSelect={onSelect} />
+          ))}
+        </div>
+      ) : (
+        <p className="rank-empty">Brak ofert spełniających twarde wymagania.</p>
+      )}
 
-        const formula = activeWeights
-          .map(([key, label]) => `${label} ${points(o.scores[key])} × ${weights[key]}%`)
-          .join(" + ");
-
-        return (
-          <details key={o.id}>
-            <summary>
-              {o.place}. {o.name} <b>{points(o.score)} pkt</b>
-            </summary>
-            <p>
-              {specs.join(" · ")}. Po normalizacji: {formula} ≈ {points(o.score)}.
-            </p>
-          </details>
-        );
-      })}
-
-      {!s.ranked.length && <p>Brak ofert spełniających twarde wymagania.</p>}
-
-      <h3>Pominięte oferty</h3>
-      {s.excluded.length
-        ? s.excluded.map((o) => (
+      <div className="rank-excluded">
+        <h3>Pominięte oferty</h3>
+        {s.excluded.length ? (
+          s.excluded.map((o) => (
             <p key={o.id}>
               <strong>{o.name}:</strong>{" "}
               {o.reasons?.length
                 ? o.reasons.join(", ")
-                : `ponad budżet o ${cash(o.excess)}`}.
+                : `ponad budżet o ${cash(o.excess)}`}
+              .
             </p>
           ))
-        : <p>Brak.</p>}
+        ) : (
+          <p>Brak.</p>
+        )}
+      </div>
     </div>
   );
 }

@@ -390,6 +390,7 @@ export default function App() {
                 <RankingList
                   state={state}
                   onChangePreferences={openPreferences}
+                  onSelect={(o) => navigateToOffer(o.id)}
                 />
               )}
             </section>

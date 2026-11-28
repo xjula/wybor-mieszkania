@@ -366,22 +366,172 @@ article,
   padding: 4px 0;
   font-size: 0.89rem;
 }
-.rank {
-  padding: 20px;
+.rank-wrap {
   margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
-.rank details {
+.rank-summary,
+.rank-excluded {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.rank-summary p {
+  margin: 0 0 6px;
+  line-height: 1.55;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.rank-summary p:last-child {
+  margin-bottom: 0;
+}
+.rank-summary strong {
+  color: var(--ink);
+}
+.rank-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.rank-card {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rank-card-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+.rank-card-winner {
+  border: 2px solid var(--forest);
+  background: linear-gradient(180deg, #eff5e4 0%, #ffffff 48%);
+  box-shadow: 0 14px 30px #184f411f;
+  position: relative;
+}
+.rank-card-winner:hover {
+  border-color: var(--forest);
+  box-shadow: 0 18px 36px #184f412b;
+}
+.rank-card-winner .rank-card-head h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.rank-card-winner .rank-price {
+  color: var(--forest);
+  font-size: 1.48rem;
+}
+.rank-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rank-place {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 20px;
+  background: #edf1e9;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.rank-place-top {
+  background: var(--forest);
+  color: #fff;
+}
+.rank-score {
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest);
+  background: #e7efe2;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.rank-score-top {
+  background: var(--lime);
+  color: var(--ink);
+}
+.rank-card-head h3 {
+  margin: 4px 0 8px;
+  font-size: 1.12rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.rank-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.rank-price {
+  display: block;
+  font-size: 1.38rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.rank-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--rule);
-  padding: 14px 0;
 }
-.rank summary {
-  cursor: pointer;
+.rank-spec {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--forest);
+  min-width: 0;
 }
-.rank summary b {
-  float: right;
+.rank-spec svg {
+  margin-top: 2px;
+  flex-shrink: 0;
 }
-.rank p {
-  line-height: 1.6;
+.rank-spec small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.rank-spec strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rank-empty {
+  color: var(--muted);
+  margin: 4px 0;
+}
+.rank-excluded h3 {
+  margin: 0 0 10px;
+  font-size: 1.02rem;
+}
+.rank-excluded p {
+  margin: 6px 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.rank-excluded strong {
+  color: var(--ink);
 }
 footer {
   border-top: 1px solid var(--rule);
@@ -1064,7 +1214,8 @@ dialog.modal-wide {
   color: #943819;
 }
 @media (max-width: 780px) {
-  .cards {
+  .cards,
+  .rank-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .filterpanel {
@@ -1126,7 +1277,8 @@ dialog.modal-wide {
   .search {
     padding: 10px 18px;
   }
-  .cards {
+  .cards,
+  .rank-cards {
     grid-template-columns: 1fr;
   }
   .list {
