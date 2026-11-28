@@ -24,6 +24,7 @@ body {
 }
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -424,6 +425,7 @@ dialog label,
   color: var(--ink);
 }
 dialog input,
+dialog select,
 dialog textarea,
 .filterpanel input {
   width: 100%;
@@ -732,6 +734,36 @@ dialog.modal-wide {
   padding: 4px 12px;
   border-radius: 20px;
 }
+.offerpage-rent {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.extras-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.extras-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.extras-list svg {
+  color: var(--forest);
+  flex-shrink: 0;
+}
+.extras-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  padding-bottom: 6px;
+}
 .offerpage-actions-inline {
   display: flex;
   gap: 12px;
@@ -802,6 +834,235 @@ dialog.modal-wide {
 }
 .danger-btn:hover {
   background: #f9ece7;
+}
+.carousel {
+  width: 100%;
+}
+.carousel-stage {
+  position: relative;
+  background: #e4e9da;
+  overflow: hidden;
+  user-select: none;
+}
+.carousel-card .carousel-stage {
+  height: 170px;
+}
+.carousel-hero .carousel-stage {
+  height: 360px;
+  border-radius: 18px;
+  border: 1px solid var(--rule);
+}
+.carousel-stage > svg,
+.carousel-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #ffffffaa;
+  background: #ffffffd9;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 4px 12px #14272026;
+  transition:
+    background 0.15s ease,
+    opacity 0.15s ease;
+}
+.carousel-hero .carousel-nav {
+  width: 40px;
+  height: 40px;
+}
+.carousel-nav:hover {
+  background: #fff;
+}
+.carousel-prev {
+  left: 10px;
+}
+.carousel-next {
+  right: 10px;
+}
+.carousel-card .carousel-nav {
+  opacity: 0.85;
+}
+.offercard:hover .carousel-nav {
+  opacity: 1;
+}
+.carousel-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  pointer-events: none;
+}
+.carousel-badge span {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: #ffffffe6;
+  color: var(--ink);
+}
+.carousel-badge .ownerbadge {
+  background: var(--forest);
+  color: #fff;
+  font-weight: 600;
+}
+.carousel-counter {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #142720b3;
+  color: #fff;
+}
+.carousel-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #14272066;
+}
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff80;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+.carousel-dot.active {
+  background: #fff;
+  transform: scale(1.25);
+}
+.carousel-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.carousel-thumb {
+  flex: 0 0 78px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e4e9da;
+  opacity: 0.72;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease;
+}
+.carousel-thumb:hover,
+.carousel-thumb.active {
+  opacity: 1;
+}
+.carousel-thumb.active {
+  border-color: var(--forest);
+}
+.carousel-thumb img,
+.carousel-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.imagepicker {
+  margin: 4px 0 16px;
+}
+.imagepicker-label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.uploadbox {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px dashed #aebfb3;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--forest);
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.uploadbox:hover {
+  background: #eef3eb;
+}
+.uploadbox input[type="file"] {
+  display: none;
+}
+.urlrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.urlrow input {
+  margin: 0 !important;
+  flex: 1;
+}
+.urladd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+.formthumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.formthumb {
+  position: relative;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.formthumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.formthumb button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #142720bf;
+  color: #fff;
+  display: grid;
+  place-items: center;
 }
 [role="alert"] {
   color: #943819;

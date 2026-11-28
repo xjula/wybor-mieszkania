@@ -1,6 +1,7 @@
 import React from "react";
 import {
   ArrowLeft,
+  CheckCircle2,
   DoorOpen,
   Layers,
   MapPin,
@@ -8,15 +9,20 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { City } from "../components/City";
+import { ImageCarousel } from "../components/ui/ImageCarousel";
 import { Button } from "../components/ui/Button";
 import { cash } from "../utils/format";
 
 function formatFloor(floor) {
   if (floor == null) return "Nie podano";
-  if (floor === 0) return "Parter";
-  if (floor < 0) return `Poziom ${floor}`;
-  return `${floor}. piętro`;
+  if (floor === 0) return "parter";
+  if (floor < 0) return `poziom ${floor}`;
+  return String(floor);
+}
+
+function formatRent(rent) {
+  if (rent == null) return "Nie podano";
+  return `${rent.toLocaleString("pl-PL")} zł/miesiąc`;
 }
 
 /**
@@ -75,6 +81,8 @@ export function OfferPage({
       ? Math.round(o.price / Number(o.area_m2))
       : null;
 
+  const extras = Array.isArray(o.extras) ? o.extras : [];
+
   return (
     <section className="offerpage">
       <div className="offerpage-top">
@@ -97,18 +105,30 @@ export function OfferPage({
           {pricePerM2 != null && (
             <span className="offerpage-ppm2">{cash(pricePerM2)} / m²</span>
           )}
+          {o.rent != null && (
+            <span className="offerpage-rent">
+              + czynsz {formatRent(o.rent)}
+            </span>
+          )}
         </div>
       </div>
 
       <div className="offerpage-main">
-        <div className="art offerpage-hero">
-          <City variant={o.id - 1} />
-          {canManage ? (
-            <span className="ownerbadge">Twoje ogłoszenie</span>
-          ) : (
-            <span>Ilustracja</span>
-          )}
-        </div>
+        <ImageCarousel
+          images={o.images}
+          alt={o.name}
+          fallbackSeed={o.id - 1}
+          size="hero"
+          showThumbnails
+          enableKeyboard
+          badge={
+            canManage ? (
+              <span className="ownerbadge">Twoje ogłoszenie</span>
+            ) : !o.images?.length ? (
+              <span>Ilustracja</span>
+            ) : null
+          }
+        />
 
         <div className="detail-specs">
           <div className="specbox">
@@ -133,9 +153,82 @@ export function OfferPage({
             <Layers size={18} />
             <div>
               <small>Piętro</small>
-              <strong>{formatFloor(o.floor)}</strong>
+              <strong>
+                {o.floor != null
+                  ? o.total_floors != null
+                    ? `${formatFloor(o.floor)} / ${o.total_floors}`
+                    : formatFloor(o.floor)
+                  : "Nie podano"}
+              </strong>
             </div>
           </div>
+        </div>
+
+        <div className="offerpage-card">
+          <div className="eyebrow prefsection-title">MIESZKANIE NA SPRZEDAŻ</div>
+          <dl className="offerpage-table">
+            <div>
+              <dt>Powierzchnia:</dt>
+              <dd>{o.area_m2 != null ? `${o.area_m2} m²` : "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Liczba pokoi:</dt>
+              <dd>{o.rooms != null ? o.rooms : "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Ogrzewanie:</dt>
+              <dd>{o.heating || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Piętro:</dt>
+              <dd>{formatFloor(o.floor)}</dd>
+            </div>
+            <div>
+              <dt>Liczba pięter:</dt>
+              <dd>{o.total_floors != null ? o.total_floors : "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Czynsz:</dt>
+              <dd>{formatRent(o.rent)}</dd>
+            </div>
+            <div>
+              <dt>Stan wykończenia:</dt>
+              <dd>{o.finish_state || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Rynek:</dt>
+              <dd>{o.market || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Forma własności:</dt>
+              <dd>{o.ownership || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Dostępne od:</dt>
+              <dd>{o.available_from || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Typ ogłoszeniodawcy:</dt>
+              <dd>{o.advertiser_type || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Informacje dodatkowe:</dt>
+              <dd>
+                {extras.length > 0 ? (
+                  <ul className="extras-list">
+                    {extras.map((item) => (
+                      <li key={item}>
+                        <CheckCircle2 size={16} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  "Brak"
+                )}
+              </dd>
+            </div>
+          </dl>
         </div>
 
         <div className="offerpage-card">
@@ -143,42 +236,6 @@ export function OfferPage({
           <p className={o.description ? "detail-desc-text" : "detail-desc-empty"}>
             {o.description || "Autor nie dodał jeszcze opisu dla tego mieszkania."}
           </p>
-        </div>
-
-        <div className="offerpage-card">
-          <div className="eyebrow prefsection-title">SZCZEGÓŁY OFERTY</div>
-          <dl className="offerpage-table">
-            <div>
-              <dt>Tytuł</dt>
-              <dd>{o.name}</dd>
-            </div>
-            <div>
-              <dt>Lokalizacja</dt>
-              <dd>{o.location || "Nie podano"}</dd>
-            </div>
-            <div>
-              <dt>Cena całkowita</dt>
-              <dd>{cash(o.price)}</dd>
-            </div>
-            {pricePerM2 != null && (
-              <div>
-                <dt>Cena za m²</dt>
-                <dd>{cash(pricePerM2)} / m²</dd>
-              </div>
-            )}
-            <div>
-              <dt>Powierzchnia</dt>
-              <dd>{o.area_m2 != null ? `${o.area_m2} m²` : "Nie podano"}</dd>
-            </div>
-            <div>
-              <dt>Liczba pokoi</dt>
-              <dd>{o.rooms != null ? o.rooms : "Nie podano"}</dd>
-            </div>
-            <div>
-              <dt>Piętro</dt>
-              <dd>{formatFloor(o.floor)}</dd>
-            </div>
-          </dl>
         </div>
 
         {canManage && (

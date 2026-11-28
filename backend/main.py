@@ -39,8 +39,42 @@ class Offer(BaseModel):
     minutes: int = Field(default=0, ge=0, le=1440)
     area_m2: float | None = Field(default=None, gt=0)
     floor: int | None = Field(default=None, ge=-2, le=200)
+    total_floors: int | None = Field(default=None, ge=1, le=200)
     rooms: int | None = Field(default=None, ge=1, le=20)
+    heating: str = Field(default="", max_length=60)
+    rent: int | None = Field(default=None, ge=0, le=1_000_000)
+    finish_state: str = Field(default="", max_length=60)
+    market: str = Field(default="", max_length=40)
+    ownership: str = Field(default="", max_length=60)
+    available_from: str = Field(default="", max_length=20)
+    advertiser_type: str = Field(default="", max_length=60)
+    extras: list[str] = Field(default_factory=list, max_length=20)
     description: str = Field(default="", max_length=2000)
+    images: list[str] = Field(default_factory=list, max_length=15)
+
+    @field_validator("extras")
+    @classmethod
+    def clean_extras(cls, items: list[str]) -> list[str]:
+        return [s.strip()[:60] for s in items if isinstance(s, str) and s.strip()]
+
+    @field_validator("images")
+    @classmethod
+    def validate_images(cls, items: list[str]) -> list[str]:
+        cleaned = []
+        for item in items:
+            src = item.strip()
+            if not src:
+                continue
+            if len(src) > 1_500_000:
+                raise ValueError("Jedno ze zdjęć jest zbyt duże.")
+            if not (
+                src.startswith("https://")
+                or src.startswith("http://")
+                or src.startswith("data:image/")
+            ):
+                raise ValueError("Nieprawidłowy format zdjęcia.")
+            cleaned.append(src)
+        return cleaned
 
 
 class Preferences(BaseModel):

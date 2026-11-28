@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import os
 from dotenv import load_dotenv
 
@@ -92,21 +93,47 @@ class PostgresStore:
             ).fetchone()
 
     def save_offer(self, data, offer_id=None, user_id=None):
+        images_json = json.dumps(data.get("images") or [])
+        extras_json = json.dumps(data.get("extras") or [])
         args = (
-            data["name"], data["price"], data.get("minutes", 0), data["location"],
-            data.get("area_m2"), data.get("floor"), data.get("rooms"),
+            data["name"],
+            data["price"],
+            data.get("minutes", 0),
+            data["location"],
+            data.get("area_m2"),
+            data.get("floor"),
+            data.get("total_floors"),
+            data.get("rooms"),
+            data.get("heating", ""),
+            data.get("rent"),
+            data.get("finish_state", ""),
+            data.get("market", ""),
+            data.get("ownership", ""),
+            data.get("available_from", ""),
+            data.get("advertiser_type", ""),
+            extras_json,
             data.get("description", ""),
+            images_json,
         )
         with self.connect() as conn:
             if offer_id is None:
                 return conn.execute(
-                    "INSERT INTO offers(name,price,minutes,location,area_m2,floor,rooms,description,user_id) "
-                    "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                    "INSERT INTO offers("
+                    "name,price,minutes,location,area_m2,floor,total_floors,rooms,"
+                    "heating,rent,finish_state,market,ownership,available_from,"
+                    "advertiser_type,extras,description,images,user_id"
+                    ") VALUES("
+                    "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s::jsonb,%s"
+                    ") RETURNING id",
                     (*args, user_id),
                 ).fetchone()
             return conn.execute(
-                "UPDATE offers SET name=%s,price=%s,minutes=%s,location=%s,"
-                "area_m2=%s,floor=%s,rooms=%s,description=%s WHERE id=%s RETURNING id",
+                "UPDATE offers SET "
+                "name=%s,price=%s,minutes=%s,location=%s,area_m2=%s,floor=%s,"
+                "total_floors=%s,rooms=%s,heating=%s,rent=%s,finish_state=%s,"
+                "market=%s,ownership=%s,available_from=%s,advertiser_type=%s,"
+                "extras=%s::jsonb,description=%s,images=%s::jsonb "
+                "WHERE id=%s RETURNING id",
                 (*args, offer_id),
             ).fetchone()
 

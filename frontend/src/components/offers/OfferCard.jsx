@@ -1,10 +1,11 @@
 import React from "react";
 import { MapPin } from "lucide-react";
-import { City } from "../City";
+import { ImageCarousel } from "../ui/ImageCarousel";
 import { cash } from "../../utils/format";
 
 /**
- * Single offer card. Clicking the card opens full offer details.
+ * Single offer card with scrollable image carousel.
+ * Clicking the card opens the dedicated offer page.
  * Shows edit/delete actions only to the offer owner.
  *
  * @param {{
@@ -48,10 +49,20 @@ export function OfferCard({
       onClick={() => onSelect(o)}
       onKeyDown={handleKeyDown}
     >
-      <div className="art">
-        <City variant={o.id - 1} />
-        {canManage ? <span className="ownerbadge">Twoje</span> : <span>Ilustracja</span>}
-      </div>
+      <ImageCarousel
+        images={o.images}
+        alt={o.name}
+        fallbackSeed={o.id - 1}
+        size="card"
+        stopPropagation
+        badge={
+          canManage ? (
+            <span className="ownerbadge">Twoje</span>
+          ) : !o.images?.length ? (
+            <span>Ilustracja</span>
+          ) : null
+        }
+      />
       <div className="pad">
         <small>
           <MapPin size={14} />

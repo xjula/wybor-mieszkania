@@ -160,8 +160,18 @@ export default function App() {
       price: o.price,
       area_m2: o.area_m2 ?? "",
       floor: o.floor ?? "",
+      total_floors: o.total_floors ?? "",
       rooms: o.rooms ?? "",
+      heating: o.heating || "",
+      rent: o.rent ?? "",
+      finish_state: o.finish_state || "",
+      market: o.market || "",
+      ownership: o.ownership || "",
+      available_from: o.available_from || "",
+      advertiser_type: o.advertiser_type || "",
+      extras: Array.isArray(o.extras) ? o.extras : [],
       description: o.description || "",
+      images: Array.isArray(o.images) ? o.images : [],
     });
     setModal("offer");
   }
@@ -259,8 +269,19 @@ export default function App() {
           price: Number(offer.price),
           area_m2: offer.area_m2 !== "" ? Number(offer.area_m2) : null,
           floor: offer.floor !== "" ? Number(offer.floor) : null,
+          total_floors:
+            offer.total_floors !== "" ? Number(offer.total_floors) : null,
           rooms: offer.rooms !== "" ? Number(offer.rooms) : null,
+          heating: (offer.heating || "").trim(),
+          rent: offer.rent !== "" ? Number(offer.rent) : null,
+          finish_state: (offer.finish_state || "").trim(),
+          market: (offer.market || "").trim(),
+          ownership: (offer.ownership || "").trim(),
+          available_from: (offer.available_from || "").trim(),
+          advertiser_type: (offer.advertiser_type || "").trim(),
+          extras: Array.isArray(offer.extras) ? offer.extras : [],
           description: (offer.description || "").trim(),
+          images: Array.isArray(offer.images) ? offer.images : [],
         },
       );
       await load();
