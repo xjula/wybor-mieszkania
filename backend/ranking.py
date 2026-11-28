@@ -48,6 +48,8 @@ def evaluate(offers, prefs):
     folded_loc = _fold(preferred_location)
 
     for offer in offers:
+        if offer.get("status", "active") != "active":
+            continue
         if offer["price"] <= 0:
             raise ValueError("Nieprawidłowe dane oferty.")
 

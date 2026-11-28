@@ -3,10 +3,12 @@ import { Home, LogIn, LogOut, User } from "lucide-react";
 
 /**
  * Top navigation bar with branding, add offer, and account controls.
+ * Clicking the logged-in user badge opens the user profile page.
  *
  * @param {{
- *   user: { id: number, email: string } | null,
+ *   user: { id: number, email: string, display_name?: string } | null,
  *   onHome: () => void,
+ *   onProfile: () => void,
  *   onAddOffer: () => void,
  *   onLogin: () => void,
  *   onLogout: () => void,
@@ -16,6 +18,7 @@ import { Home, LogIn, LogOut, User } from "lucide-react";
 export function Header({
   user,
   onHome,
+  onProfile,
   onAddOffer,
   onLogin,
   onLogout,
@@ -46,9 +49,17 @@ export function Header({
           </button>
           {user ? (
             <div className="userchip">
-              <User size={15} />
-              <span title={user.email}>{user.email}</span>
               <button
+                type="button"
+                className="userchip-btn"
+                title="Otwórz mój profil"
+                onClick={onProfile}
+              >
+                <User size={15} />
+                <span>{user.display_name || user.email}</span>
+              </button>
+              <button
+                type="button"
                 className="circle"
                 title="Wyloguj się"
                 aria-label="Wyloguj się"

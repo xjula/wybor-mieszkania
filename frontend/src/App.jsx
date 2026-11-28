@@ -13,6 +13,7 @@ import { AuthForm } from "./components/auth/AuthForm";
 import { Modal } from "./components/ui/Modal";
 import { TabSwitch } from "./components/ui/TabSwitch";
 import { OfferPage } from "./pages/OfferPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { api } from "./utils/format";
 import "./style.css";
 
@@ -29,9 +30,15 @@ function loadGuestFavorites() {
   }
 }
 
-function parseOfferIdFromPath(pathname) {
+function parseRoute(pathname) {
+  if (/^\/profile\/?$/.test(pathname || "")) {
+    return { type: "profile", id: null };
+  }
   const match = /^\/offers\/(\d+)\/?$/.exec(pathname || "");
-  return match ? Number(match[1]) : null;
+  if (match) {
+    return { type: "offer", id: Number(match[1]) };
+  }
+  return { type: "home", id: null };
 }
 
 export default function App() {
@@ -39,12 +46,10 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  // Page route: null = home list, number = /offers/:id
-  const [routeOfferId, setRouteOfferId] = useState(() =>
-    parseOfferIdFromPath(window.location.pathname),
-  );
+  // Page route: home | offer | profile
+  const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
 
-  // Tabs
+  // Tabs on home page
   const [tab, setTab] = useState("offers");
 
   // Search / filter / sort
@@ -64,9 +69,16 @@ export default function App() {
 
   const resultsRef = useRef(null);
   const currentUser = state?.user ?? null;
+
+  const publicOffers = (state?.offers || []).filter(
+    (o) => (o.status || "active") === "active",
+  );
+
   const favoriteIds = currentUser
-    ? state?.favorites || []
-    : guestFavorites.filter((id) => state?.offers?.some((o) => o.id === id));
+    ? (state?.favorites || []).filter((id) =>
+        publicOffers.some((o) => o.id === id),
+      )
+    : guestFavorites.filter((id) => publicOffers.some((o) => o.id === id));
 
   const tabs = [
     ["offers", "Ogłoszenia"],
@@ -77,13 +89,11 @@ export default function App() {
     ],
   ];
 
-  const favoriteOffers = (state?.offers || []).filter((o) =>
-    favoriteIds.includes(o.id),
-  );
+  const favoriteOffers = publicOffers.filter((o) => favoriteIds.includes(o.id));
 
   const activeOffer =
-    routeOfferId != null
-      ? state?.offers?.find((o) => o.id === routeOfferId) ?? null
+    route.type === "offer"
+      ? state?.offers?.find((o) => o.id === route.id) ?? null
       : null;
 
   // ─── Navigation ─────────────────────────────────────────────────────────────
@@ -93,7 +103,15 @@ export default function App() {
     if (window.location.pathname !== nextPath) {
       window.history.pushState({ offerId: id }, "", nextPath);
     }
-    setRouteOfferId(id);
+    setRoute({ type: "offer", id });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function navigateToProfile() {
+    if (window.location.pathname !== "/profile") {
+      window.history.pushState({ profile: true }, "", "/profile");
+    }
+    setRoute({ type: "profile", id: null });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -101,7 +119,7 @@ export default function App() {
     if (window.location.pathname !== "/") {
       window.history.pushState({}, "", "/");
     }
-    setRouteOfferId(null);
+    setRoute({ type: "home", id: null });
     if (scrollToResults) {
       requestAnimationFrame(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -113,7 +131,7 @@ export default function App() {
 
   useEffect(() => {
     function handlePopState() {
-      setRouteOfferId(parseOfferIdFromPath(window.location.pathname));
+      setRoute(parseRoute(window.location.pathname));
     }
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -128,6 +146,7 @@ export default function App() {
       return await fn();
     } catch (e) {
       setError(e.message);
+      return null;
     } finally {
       setBusy(false);
     }
@@ -155,6 +174,15 @@ export default function App() {
     setModal("auth");
   }
 
+  function prefilledBlankOffer(user) {
+    return {
+      ...blankOffer,
+      contact_name: user?.display_name || "",
+      contact_phone: user?.phone || "",
+      contact_email: user?.email || "",
+    };
+  }
+
   function openAddOffer() {
     if (!currentUser) {
       openAuth(
@@ -166,10 +194,7 @@ export default function App() {
     }
     setError("");
     setEditId(null);
-    setOffer({
-      ...blankOffer,
-      contact_email: currentUser?.email || "",
-    });
+    setOffer(prefilledBlankOffer(currentUser));
     setModal("offer");
   }
 
@@ -250,10 +275,7 @@ export default function App() {
       setOpenOfferAfterAuth(false);
       if (shouldOpenOffer) {
         setEditId(null);
-        setOffer({
-          ...blankOffer,
-          contact_email: nextState?.user?.email || email,
-        });
+        setOffer(prefilledBlankOffer(nextState?.user || { email }));
         setModal("offer");
       } else {
         setModal("");
@@ -264,6 +286,37 @@ export default function App() {
   async function handleLogout() {
     run(async () => {
       await api("auth/logout", "POST");
+      await load();
+      if (route.type === "profile") {
+        navigateHome();
+      }
+    });
+  }
+
+  async function handleUpdateProfile(payload) {
+    const res = await run(async () => {
+      await api("auth/profile", "PUT", payload);
+      await load();
+      return true;
+    });
+    return Boolean(res);
+  }
+
+  async function handleChangePassword(payload) {
+    setBusy(true);
+    try {
+      await api("auth/password", "PUT", payload);
+      return "";
+    } catch (e) {
+      return e.message;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleOfferStatus(offerId, status) {
+    run(async () => {
+      await api(`offers/${offerId}/status`, "PATCH", { status });
       await load();
     });
   }
@@ -306,7 +359,7 @@ export default function App() {
     run(async () => {
       await api("offers/" + o.id, "DELETE");
       await load();
-      if (routeOfferId === o.id) {
+      if (route.type === "offer" && route.id === o.id) {
         navigateHome();
       }
     });
@@ -344,12 +397,11 @@ export default function App() {
       );
       await load();
       setModal("");
-      if (routeOfferId != null && editId === routeOfferId) {
-        return;
-      }
+      if (route.type === "profile") return;
+      if (route.type === "offer" && editId === route.id) return;
       setQuery(emptyQuery);
       setTab("offers");
-      if (routeOfferId != null && saved?.id) {
+      if (route.type === "offer" && saved?.id) {
         navigateToOffer(saved.id);
       } else {
         resultsRef.current?.scrollIntoView();
@@ -357,30 +409,37 @@ export default function App() {
     });
   }
 
-  async function handleSavePreferences(e) {
-    e.preventDefault();
-    run(async () => {
+  async function persistPreferences(values) {
+    const ok = await run(async () => {
       await api("preferences", "PUT", {
-        budget: Number(pref.budget),
-        min_area: pref.min_area !== "" ? Number(pref.min_area) : null,
-        min_rooms: pref.min_rooms !== "" ? Number(pref.min_rooms) : null,
-        preferred_location: (pref.preferred_location || "").trim(),
-        exclude_ground: Boolean(pref.exclude_ground),
-        price_weight: Number(pref.price_weight),
-        area_weight: Number(pref.area_weight),
-        rooms_weight: Number(pref.rooms_weight),
-        floor_weight: Number(pref.floor_weight),
-        floor_pref: pref.floor_pref,
+        budget: Number(values.budget),
+        min_area: values.min_area !== "" ? Number(values.min_area) : null,
+        min_rooms: values.min_rooms !== "" ? Number(values.min_rooms) : null,
+        preferred_location: (values.preferred_location || "").trim(),
+        exclude_ground: Boolean(values.exclude_ground),
+        price_weight: Number(values.price_weight),
+        area_weight: Number(values.area_weight),
+        rooms_weight: Number(values.rooms_weight),
+        floor_weight: Number(values.floor_weight),
+        floor_pref: values.floor_pref,
       });
       await load();
-      setModal("");
-      setTab("ranking");
-      if (routeOfferId != null) {
-        navigateHome({ scrollToResults: true });
-      } else {
-        resultsRef.current?.scrollIntoView();
-      }
+      return true;
     });
+    return Boolean(ok);
+  }
+
+  async function handleSavePreferences(e) {
+    e.preventDefault();
+    const ok = await persistPreferences(pref);
+    if (!ok) return;
+    setModal("");
+    setTab("ranking");
+    if (route.type !== "home") {
+      navigateHome({ scrollToResults: true });
+    } else {
+      resultsRef.current?.scrollIntoView();
+    }
   }
 
   function modalTitle() {
@@ -397,6 +456,7 @@ export default function App() {
       <Header
         user={currentUser}
         onHome={() => navigateHome()}
+        onProfile={navigateToProfile}
         onAddOffer={openAddOffer}
         onLogin={() => openAuth("login")}
         onLogout={handleLogout}
@@ -404,14 +464,34 @@ export default function App() {
       />
 
       <main>
-        {routeOfferId != null ? (
+        {route.type === "profile" ? (
+          <ProfilePage
+            user={currentUser}
+            state={state}
+            favoriteIds={favoriteIds}
+            busy={busy}
+            onLogin={() => openAuth("login")}
+            onLogout={handleLogout}
+            onAddOffer={openAddOffer}
+            onSelectOffer={(o) => navigateToOffer(o.id)}
+            onEditOffer={openEditOffer}
+            onDeleteOffer={handleDeleteOffer}
+            onToggleOfferStatus={handleToggleOfferStatus}
+            onToggleFavorite={handleToggleFavorite}
+            onSavePreferences={persistPreferences}
+            onUpdateProfile={handleUpdateProfile}
+            onChangePassword={handleChangePassword}
+          />
+        ) : route.type === "offer" ? (
           <OfferPage
             offer={activeOffer}
             loading={!state && !error}
             canManage={Boolean(
               currentUser && activeOffer && activeOffer.user_id === currentUser.id,
             )}
-            isFavorite={Boolean(activeOffer && favoriteIds.includes(activeOffer.id))}
+            isFavorite={Boolean(
+              activeOffer && favoriteIds.includes(activeOffer.id),
+            )}
             onToggleFavorite={handleToggleFavorite}
             busy={busy}
             onBack={() => navigateHome()}
@@ -446,7 +526,7 @@ export default function App() {
 
               {state && tab === "offers" && (
                 <OfferList
-                  offers={state.offers}
+                  offers={publicOffers}
                   currentUser={currentUser}
                   favoriteIds={favoriteIds}
                   onToggleFavorite={handleToggleFavorite}

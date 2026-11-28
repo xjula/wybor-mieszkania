@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name varchar(120) NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone varchar(32) NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash char(64) PRIMARY KEY,
@@ -56,6 +58,7 @@ ALTER TABLE offers ADD COLUMN IF NOT EXISTS contact_phone varchar(32) NOT NULL D
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS contact_email varchar(120) NOT NULL DEFAULT '';
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS extras jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE offers ADD COLUMN IF NOT EXISTS status varchar(20) NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'closed'));
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS user_id integer REFERENCES users(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS favorites (

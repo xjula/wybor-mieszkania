@@ -32,7 +32,8 @@ class PostgresStore:
         with self.connect() as conn:
             try:
                 return conn.execute(
-                    "INSERT INTO users(email, password_hash) VALUES(%s, %s) RETURNING id, email",
+                    "INSERT INTO users(email, password_hash) VALUES(%s, %s) "
+                    "RETURNING id, email, display_name, phone, created_at",
                     (email, password_hash),
                 ).fetchone()
             except Exception as exc:
@@ -43,9 +44,33 @@ class PostgresStore:
     def get_user_by_email(self, email: str):
         with self.connect() as conn:
             return conn.execute(
-                "SELECT id, email, password_hash FROM users WHERE email=%s",
+                "SELECT id, email, display_name, phone, created_at, password_hash "
+                "FROM users WHERE email=%s",
                 (email,),
             ).fetchone()
+
+    def get_user_by_id(self, user_id: int):
+        with self.connect() as conn:
+            return conn.execute(
+                "SELECT id, email, display_name, phone, created_at, password_hash "
+                "FROM users WHERE id=%s",
+                (user_id,),
+            ).fetchone()
+
+    def update_user_profile(self, user_id: int, display_name: str, phone: str):
+        with self.connect() as conn:
+            return conn.execute(
+                "UPDATE users SET display_name=%s, phone=%s WHERE id=%s "
+                "RETURNING id, email, display_name, phone, created_at",
+                (display_name, phone, user_id),
+            ).fetchone()
+
+    def update_user_password(self, user_id: int, password_hash: str):
+        with self.connect() as conn:
+            conn.execute(
+                "UPDATE users SET password_hash=%s WHERE id=%s",
+                (password_hash, user_id),
+            )
 
     def create_session(self, user_id: int, token_hash: str, expires_at):
         with self.connect() as conn:
@@ -59,7 +84,7 @@ class PostgresStore:
         with self.connect() as conn:
             return conn.execute(
                 """
-                SELECT u.id, u.email
+                SELECT u.id, u.email, u.display_name, u.phone, u.created_at
                 FROM sessions s
                 JOIN users u ON u.id = s.user_id
                 WHERE s.token_hash = %s AND s.expires_at > now()
@@ -152,6 +177,13 @@ class PostgresStore:
     def delete_offer(self, offer_id):
         with self.connect() as conn:
             return conn.execute("DELETE FROM offers WHERE id=%s", (offer_id,)).rowcount == 1
+
+    def set_offer_status(self, offer_id: int, status: str):
+        with self.connect() as conn:
+            return conn.execute(
+                "UPDATE offers SET status=%s WHERE id=%s RETURNING id, status",
+                (status, offer_id),
+            ).fetchone()
 
     # ─── Favorites ─────────────────────────────────────────────────────────────
 

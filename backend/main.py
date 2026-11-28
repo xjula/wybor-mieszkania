@@ -31,6 +31,23 @@ class AuthCredentials(BaseModel):
         return cleaned
 
 
+class ProfileUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    display_name: str = Field(default="", max_length=120)
+    phone: str = Field(default="", max_length=32)
+
+
+class PasswordChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=6, max_length=128)
+
+
+class OfferStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: Literal["active", "closed"]
+
+
 class Offer(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", strict=False)
     name: str = Field(min_length=1, max_length=80)
@@ -152,7 +169,13 @@ def create_app(store):
         record = store.get_user_by_email(creds.email)
         if not record or not verify_password(creds.password, record["password_hash"]):
             raise HTTPException(401, "Nieprawidłowy email lub hasło.")
-        user = {"id": record["id"], "email": record["email"]}
+        user = {
+            "id": record["id"],
+            "email": record["email"],
+            "display_name": record.get("display_name", ""),
+            "phone": record.get("phone", ""),
+            "created_at": record.get("created_at"),
+        }
         set_session_cookie(response, user["id"])
         return {"user": user}
 
@@ -163,6 +186,19 @@ def create_app(store):
             store.delete_session(hash_token(raw_token))
         response.delete_cookie(key=SESSION_COOKIE, path="/")
         return {"ok": True}
+
+    @app.put("/api/auth/profile")
+    def update_profile(data: ProfileUpdate, user=Depends(require_user)):
+        updated = store.update_user_profile(user["id"], data.display_name, data.phone)
+        return {"user": updated}
+
+    @app.put("/api/auth/password")
+    def change_password(data: PasswordChange, user=Depends(require_user)):
+        record = store.get_user_by_id(user["id"])
+        if not record or not verify_password(data.current_password, record["password_hash"]):
+            raise HTTPException(400, "Obecne hasło jest nieprawidłowe.")
+        store.update_user_password(user["id"], hash_password(data.new_password))
+        return {"saved": True}
 
     # ─── App routes ────────────────────────────────────────────────────────────
 
@@ -194,6 +230,15 @@ def create_app(store):
             raise HTTPException(403, "Możesz usuwać tylko własne ogłoszenia.")
         store.delete_offer(offer_id)
         return {"deleted": True}
+
+    @app.patch("/api/offers/{offer_id}/status")
+    def update_status(offer_id: int, data: OfferStatusUpdate, user=Depends(require_user)):
+        existing = store.get_offer(offer_id)
+        if existing is None:
+            raise HTTPException(404, "Nie znaleziono mieszkania.")
+        if existing["user_id"] != user["id"]:
+            raise HTTPException(403, "Możesz zmieniać status tylko własnych ogłoszeń.")
+        return store.set_offer_status(offer_id, data.status)
 
     @app.post("/api/offers/{offer_id}/favorite")
     def add_favorite(offer_id: int, user=Depends(require_user)):
