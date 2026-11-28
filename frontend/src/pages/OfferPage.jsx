@@ -1,0 +1,212 @@
+import React from "react";
+import {
+  ArrowLeft,
+  DoorOpen,
+  Layers,
+  MapPin,
+  Maximize2,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { City } from "../components/City";
+import { Button } from "../components/ui/Button";
+import { cash } from "../utils/format";
+
+function formatFloor(floor) {
+  if (floor == null) return "Nie podano";
+  if (floor === 0) return "Parter";
+  if (floor < 0) return `Poziom ${floor}`;
+  return `${floor}. piętro`;
+}
+
+/**
+ * Dedicated full page displaying a single offer with all its details.
+ *
+ * @param {{
+ *   offer: object | null,
+ *   loading: boolean,
+ *   canManage: boolean,
+ *   busy: boolean,
+ *   onBack: () => void,
+ *   onEdit: (o: object) => void,
+ *   onDelete: (o: object) => void,
+ * }} props
+ */
+export function OfferPage({
+  offer: o,
+  loading,
+  canManage,
+  busy,
+  onBack,
+  onEdit,
+  onDelete,
+}) {
+  if (loading) {
+    return (
+      <section className="offerpage">
+        <p>Wczytywanie ogłoszenia…</p>
+      </section>
+    );
+  }
+
+  if (!o) {
+    return (
+      <section className="offerpage">
+        <button type="button" className="backlink" onClick={onBack}>
+          <ArrowLeft size={16} />
+          Wróć do listy ogłoszeń
+        </button>
+        <div className="offerpage-empty">
+          <div className="eyebrow">OGŁOSZENIE</div>
+          <h1>Nie znaleziono tej oferty.</h1>
+          <p>
+            Ogłoszenie mogło zostać usunięte lub podany adres jest nieprawidłowy.
+          </p>
+          <Button type="button" variant="primary" onClick={onBack}>
+            Przejdź do wszystkich ogłoszeń
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  const pricePerM2 =
+    o.area_m2 != null && Number(o.area_m2) > 0
+      ? Math.round(o.price / Number(o.area_m2))
+      : null;
+
+  return (
+    <section className="offerpage">
+      <div className="offerpage-top">
+        <button type="button" className="backlink" onClick={onBack}>
+          <ArrowLeft size={16} />
+          Wróć do listy ogłoszeń
+        </button>
+        <span className="offerpage-id">Oferta #{o.id}</span>
+      </div>
+
+      <div className="offerpage-header">
+        <div className="eyebrow">MIESZKANIE NA SPRZEDAŻ</div>
+        <h1>{o.name}</h1>
+        <p className="offerpage-loc">
+          <MapPin size={16} />
+          {o.location || "Brak podanej lokalizacji"}
+        </p>
+        <div className="offerpage-pricebar">
+          <strong className="offerpage-price">{cash(o.price)}</strong>
+          {pricePerM2 != null && (
+            <span className="offerpage-ppm2">{cash(pricePerM2)} / m²</span>
+          )}
+        </div>
+      </div>
+
+      <div className="offerpage-main">
+        <div className="art offerpage-hero">
+          <City variant={o.id - 1} />
+          {canManage ? (
+            <span className="ownerbadge">Twoje ogłoszenie</span>
+          ) : (
+            <span>Ilustracja</span>
+          )}
+        </div>
+
+        <div className="detail-specs">
+          <div className="specbox">
+            <Maximize2 size={18} />
+            <div>
+              <small>Powierzchnia</small>
+              <strong>
+                {o.area_m2 != null ? `${o.area_m2} m²` : "Nie podano"}
+              </strong>
+            </div>
+          </div>
+          <div className="specbox">
+            <DoorOpen size={18} />
+            <div>
+              <small>Liczba pokoi</small>
+              <strong>
+                {o.rooms != null ? `${o.rooms} pok.` : "Nie podano"}
+              </strong>
+            </div>
+          </div>
+          <div className="specbox">
+            <Layers size={18} />
+            <div>
+              <small>Piętro</small>
+              <strong>{formatFloor(o.floor)}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div className="offerpage-card">
+          <div className="eyebrow prefsection-title">OPIS OGŁOSZENIA</div>
+          <p className={o.description ? "detail-desc-text" : "detail-desc-empty"}>
+            {o.description || "Autor nie dodał jeszcze opisu dla tego mieszkania."}
+          </p>
+        </div>
+
+        <div className="offerpage-card">
+          <div className="eyebrow prefsection-title">SZCZEGÓŁY OFERTY</div>
+          <dl className="offerpage-table">
+            <div>
+              <dt>Tytuł</dt>
+              <dd>{o.name}</dd>
+            </div>
+            <div>
+              <dt>Lokalizacja</dt>
+              <dd>{o.location || "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Cena całkowita</dt>
+              <dd>{cash(o.price)}</dd>
+            </div>
+            {pricePerM2 != null && (
+              <div>
+                <dt>Cena za m²</dt>
+                <dd>{cash(pricePerM2)} / m²</dd>
+              </div>
+            )}
+            <div>
+              <dt>Powierzchnia</dt>
+              <dd>{o.area_m2 != null ? `${o.area_m2} m²` : "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Liczba pokoi</dt>
+              <dd>{o.rooms != null ? o.rooms : "Nie podano"}</dd>
+            </div>
+            <div>
+              <dt>Piętro</dt>
+              <dd>{formatFloor(o.floor)}</dd>
+            </div>
+          </dl>
+        </div>
+
+        {canManage && (
+          <div className="offerpage-actions-inline">
+            <Button
+              type="button"
+              variant="primary"
+              disabled={busy}
+              onClick={() => onEdit(o)}
+            >
+              <Pencil size={15} />
+              Edytuj ogłoszenie
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="danger-btn"
+              disabled={busy}
+              onClick={() => {
+                if (confirm("Usunąć ofertę „" + o.name + "”?")) onDelete(o);
+              }}
+            >
+              <Trash2 size={15} />
+              Usuń ogłoszenie
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

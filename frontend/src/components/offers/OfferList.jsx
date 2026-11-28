@@ -10,6 +10,7 @@ import { cash, fold } from "../../utils/format";
  *   currentUser: { id: number, email: string } | null,
  *   query: object,
  *   busy: boolean,
+ *   onSelect: (o: object) => void,
  *   onEdit: fn,
  *   onDelete: fn,
  *   onClearQuery: fn,
@@ -20,6 +21,7 @@ export function OfferList({
   currentUser,
   query,
   busy,
+  onSelect,
   onEdit,
   onDelete,
   onClearQuery,
@@ -62,6 +64,7 @@ export function OfferList({
             offer={o}
             canManage={Boolean(currentUser && o.user_id === currentUser.id)}
             busy={busy}
+            onSelect={onSelect}
             onEdit={onEdit}
             onDelete={onDelete}
           />

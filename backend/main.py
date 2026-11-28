@@ -40,6 +40,7 @@ class Offer(BaseModel):
     area_m2: float | None = Field(default=None, gt=0)
     floor: int | None = Field(default=None, ge=-2, le=200)
     rooms: int | None = Field(default=None, ge=1, le=20)
+    description: str = Field(default="", max_length=2000)
 
 
 class Preferences(BaseModel):

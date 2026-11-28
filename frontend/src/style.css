@@ -23,7 +23,8 @@ body {
   margin: 0;
 }
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 button,
@@ -423,6 +424,7 @@ dialog label,
   color: var(--ink);
 }
 dialog input,
+dialog textarea,
 .filterpanel input {
   width: 100%;
   display: block;
@@ -434,7 +436,13 @@ dialog input,
   color: var(--ink);
   background: #fff;
 }
+dialog textarea {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.5;
+}
 dialog input::placeholder,
+dialog textarea::placeholder,
 .filterpanel input::placeholder {
   color: #7c9187;
 }
@@ -597,6 +605,204 @@ input[type="range"] {
   color: #fff;
   font-weight: 600;
 }
+.offercard {
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+.offercard:hover {
+  transform: translateY(-2px);
+  border-color: #b7c6b9;
+  box-shadow: 0 10px 24px #1f3d2712;
+}
+dialog.modal-wide {
+  width: min(680px, 95vw);
+}
+.offerpage {
+  width: min(860px, 92%);
+  margin: 0 auto;
+  padding: 28px 0 54px;
+}
+.offerpage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--forest);
+}
+.backlink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.offerpage-id {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.offerpage-header {
+  margin-bottom: 24px;
+}
+.offerpage-header h1 {
+  font:
+    400 clamp(2rem, 3.6vw, 3rem)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 8px 0 10px;
+}
+.offerpage-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+.offerpage-pricebar {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.offerpage-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.offerpage-hero {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.offerpage-hero svg {
+  height: 290px;
+}
+.offerpage-card {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 22px;
+}
+.offerpage-table {
+  margin: 0;
+}
+.offerpage-table > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 0.93rem;
+}
+.offerpage-table > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.offerpage-table dt {
+  color: var(--muted);
+}
+.offerpage-table dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+.offerpage-price {
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.offerpage-ppm2 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--forest);
+  background: #e7efe2;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.offerpage-actions-inline {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.offerpage-actions-inline button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.offerpage-empty {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 36px 24px;
+  text-align: center;
+  margin-top: 18px;
+}
+.offerpage-empty h1 {
+  font:
+    400 2rem/1.15 Georgia,
+    serif;
+  margin: 10px 0 8px;
+}
+.offerpage-empty p {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.detail-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.specbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  color: var(--forest);
+}
+.specbox small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.specbox strong {
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.detail-desc-text {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.detail-desc-empty {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.danger-btn {
+  color: #943819;
+  border-color: #d8b5a8;
+}
+.danger-btn:hover {
+  background: #f9ece7;
+}
 [role="alert"] {
   color: #943819;
 }
@@ -673,9 +879,10 @@ input[type="range"] {
     padding: 12px;
     gap: 10px;
   }
-  .prefgrid {
+  .prefgrid,
+  .detail-specs {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 8px;
   }
   .summary {
     line-height: 1.5;

@@ -12,6 +12,7 @@ import {
 import { AuthForm } from "./components/auth/AuthForm";
 import { Modal } from "./components/ui/Modal";
 import { TabSwitch } from "./components/ui/TabSwitch";
+import { OfferPage } from "./pages/OfferPage";
 import { api } from "./utils/format";
 import "./style.css";
 
@@ -22,16 +23,27 @@ const TABS = [
 
 const emptyQuery = { location: "", max: "", minArea: "", floor: "", minRooms: "" };
 
+function parseOfferIdFromPath(pathname) {
+  const match = /^\/offers\/(\d+)\/?$/.exec(pathname || "");
+  return match ? Number(match[1]) : null;
+}
+
 export default function App() {
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  // Page route: null = home list, number = /offers/:id
+  const [routeOfferId, setRouteOfferId] = useState(() =>
+    parseOfferIdFromPath(window.location.pathname),
+  );
 
   // Tabs
   const [tab, setTab] = useState("offers");
 
   // Search / filter query
   const [query, setQuery] = useState(emptyQuery);
+  const [searchKey, setSearchKey] = useState(0);
 
   // Modal state: "" | "offer" | "prefs" | "auth"
   const [modal, setModal] = useState("");
@@ -45,6 +57,44 @@ export default function App() {
 
   const resultsRef = useRef(null);
   const currentUser = state?.user ?? null;
+
+  const activeOffer =
+    routeOfferId != null
+      ? state?.offers?.find((o) => o.id === routeOfferId) ?? null
+      : null;
+
+  // ─── Navigation ─────────────────────────────────────────────────────────────
+
+  function navigateToOffer(id) {
+    const nextPath = `/offers/${id}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ offerId: id }, "", nextPath);
+    }
+    setRouteOfferId(id);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function navigateHome({ scrollToResults = false } = {}) {
+    if (window.location.pathname !== "/") {
+      window.history.pushState({}, "", "/");
+    }
+    setRouteOfferId(null);
+    if (scrollToResults) {
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  useEffect(() => {
+    function handlePopState() {
+      setRouteOfferId(parseOfferIdFromPath(window.location.pathname));
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   // ─── API helpers ────────────────────────────────────────────────────────────
 
@@ -111,6 +161,7 @@ export default function App() {
       area_m2: o.area_m2 ?? "",
       floor: o.floor ?? "",
       rooms: o.rooms ?? "",
+      description: o.description || "",
     });
     setModal("offer");
   }
@@ -148,6 +199,17 @@ export default function App() {
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function handleShowAllOffers() {
+    setQuery(emptyQuery);
+    setSearchKey((k) => k + 1);
+    setTab("offers");
+    if (routeOfferId != null) {
+      navigateHome({ scrollToResults: true });
+    } else {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   async function handleAuthSubmit({ mode, email, password }) {
     run(async () => {
       await api(mode === "register" ? "auth/register" : "auth/login", "POST", {
@@ -179,13 +241,16 @@ export default function App() {
     run(async () => {
       await api("offers/" + o.id, "DELETE");
       await load();
+      if (routeOfferId === o.id) {
+        navigateHome();
+      }
     });
   }
 
   async function handleSaveOffer(e) {
     e.preventDefault();
     run(async () => {
-      await api(
+      const saved = await api(
         editId === null ? "offers" : "offers/" + editId,
         editId === null ? "POST" : "PUT",
         {
@@ -195,13 +260,21 @@ export default function App() {
           area_m2: offer.area_m2 !== "" ? Number(offer.area_m2) : null,
           floor: offer.floor !== "" ? Number(offer.floor) : null,
           rooms: offer.rooms !== "" ? Number(offer.rooms) : null,
+          description: (offer.description || "").trim(),
         },
       );
       await load();
       setModal("");
+      if (routeOfferId != null && editId === routeOfferId) {
+        return;
+      }
       setQuery(emptyQuery);
       setTab("offers");
-      resultsRef.current?.scrollIntoView();
+      if (routeOfferId != null && saved?.id) {
+        navigateToOffer(saved.id);
+      } else {
+        resultsRef.current?.scrollIntoView();
+      }
     });
   }
 
@@ -223,13 +296,18 @@ export default function App() {
       await load();
       setModal("");
       setTab("ranking");
-      resultsRef.current?.scrollIntoView();
+      if (routeOfferId != null) {
+        navigateHome({ scrollToResults: true });
+      } else {
+        resultsRef.current?.scrollIntoView();
+      }
     });
   }
 
   function modalTitle() {
     if (modal === "prefs") return "Profil preferencji";
-    if (modal === "auth") return authMode === "register" ? "Załóż konto" : "Zaloguj się";
+    if (modal === "auth")
+      return authMode === "register" ? "Załóż konto" : "Zaloguj się";
     return editId === null ? "Dodaj ogłoszenie" : "Edytuj ogłoszenie";
   }
 
@@ -239,6 +317,8 @@ export default function App() {
     <>
       <Header
         user={currentUser}
+        onHome={() => navigateHome()}
+        onShowAllOffers={handleShowAllOffers}
         onAddOffer={openAddOffer}
         onPreferences={openPreferences}
         onLogin={() => openAuth("login")}
@@ -248,45 +328,65 @@ export default function App() {
       />
 
       <main>
-        <SearchBar onSearch={handleSearch} />
+        {routeOfferId != null ? (
+          <OfferPage
+            offer={activeOffer}
+            loading={!state && !error}
+            canManage={Boolean(
+              currentUser && activeOffer && activeOffer.user_id === currentUser.id,
+            )}
+            busy={busy}
+            onBack={() => navigateHome()}
+            onEdit={openEditOffer}
+            onDelete={handleDeleteOffer}
+          />
+        ) : (
+          <>
+            <SearchBar key={searchKey} onSearch={handleSearch} />
 
-        <section className="list" ref={resultsRef}>
-          <div className="sectionhead">
-            <div>
-              <div className="eyebrow">TWOJA LISTA</div>
-              <h2>
-                {tab === "offers"
-                  ? "Mieszkania na sprzedaż"
-                  : "Ranking dopasowania"}
-              </h2>
-            </div>
-            <TabSwitch tabs={TABS} active={tab} onChange={setTab} />
-          </div>
+            <section className="list" ref={resultsRef}>
+              <div className="sectionhead">
+                <div>
+                  <div className="eyebrow">TWOJA LISTA</div>
+                  <h2>
+                    {tab === "offers"
+                      ? "Mieszkania na sprzedaż"
+                      : "Ranking dopasowania"}
+                  </h2>
+                </div>
+                <TabSwitch tabs={TABS} active={tab} onChange={setTab} />
+              </div>
 
-          {!modal && error && (
-            <p role="alert">
-              {error}{" "}
-              <button onClick={() => run(load)}>Spróbuj ponownie</button>
-            </p>
-          )}
-          {!state && !error && <p>Wczytywanie ofert…</p>}
+              {!modal && error && (
+                <p role="alert">
+                  {error}{" "}
+                  <button onClick={() => run(load)}>Spróbuj ponownie</button>
+                </p>
+              )}
+              {!state && !error && <p>Wczytywanie ofert…</p>}
 
-          {state && tab === "offers" && (
-            <OfferList
-              offers={state.offers}
-              currentUser={currentUser}
-              query={query}
-              busy={busy}
-              onEdit={openEditOffer}
-              onDelete={handleDeleteOffer}
-              onClearQuery={() => setQuery(emptyQuery)}
-            />
-          )}
+              {state && tab === "offers" && (
+                <OfferList
+                  offers={state.offers}
+                  currentUser={currentUser}
+                  query={query}
+                  busy={busy}
+                  onSelect={(o) => navigateToOffer(o.id)}
+                  onEdit={openEditOffer}
+                  onDelete={handleDeleteOffer}
+                  onClearQuery={() => setQuery(emptyQuery)}
+                />
+              )}
 
-          {state && tab === "ranking" && (
-            <RankingList state={state} onChangePreferences={openPreferences} />
-          )}
-        </section>
+              {state && tab === "ranking" && (
+                <RankingList
+                  state={state}
+                  onChangePreferences={openPreferences}
+                />
+              )}
+            </section>
+          </>
+        )}
       </main>
 
       <Footer />

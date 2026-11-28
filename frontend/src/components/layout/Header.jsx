@@ -1,11 +1,20 @@
 import React from "react";
-import { Home, LogIn, LogOut, SlidersHorizontal, User } from "lucide-react";
+import {
+  Home,
+  LayoutGrid,
+  LogIn,
+  LogOut,
+  SlidersHorizontal,
+  User,
+} from "lucide-react";
 
 /**
- * Top navigation bar with branding, preferences, add offer, and account controls.
+ * Top navigation bar with branding, all offers shortcut, preferences, add offer, and account controls.
  *
  * @param {{
  *   user: { id: number, email: string } | null,
+ *   onHome: () => void,
+ *   onShowAllOffers: () => void,
  *   onAddOffer: () => void,
  *   onPreferences: () => void,
  *   onLogin: () => void,
@@ -16,6 +25,8 @@ import { Home, LogIn, LogOut, SlidersHorizontal, User } from "lucide-react";
  */
 export function Header({
   user,
+  onHome,
+  onShowAllOffers,
   onAddOffer,
   onPreferences,
   onLogin,
@@ -26,13 +37,32 @@ export function Header({
   return (
     <header>
       <div className="bar">
-        <a className="brand" href="#" aria-label="Twoje Mieszkanie — początek">
+        <a
+          className="brand"
+          href="/"
+          aria-label="Twoje Mieszkanie — początek"
+          onClick={(e) => {
+            if (onHome) {
+              e.preventDefault();
+              onHome();
+            }
+          }}
+        >
           <span className="logo">
             <Home size={18} color="white" />
           </span>
           Twoje<span>Mieszkanie</span>
         </a>
         <div className="actions">
+          <button
+            type="button"
+            className="circle"
+            title="Wszystkie ogłoszenia"
+            aria-label="Pokaż wszystkie ogłoszenia"
+            onClick={onShowAllOffers}
+          >
+            <LayoutGrid size={18} />
+          </button>
           <button className="outline" onClick={onAddOffer}>
             ＋ Dodaj ogłoszenie
           </button>

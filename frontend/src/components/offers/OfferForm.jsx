@@ -10,7 +10,15 @@ const FIELDS = [
   { key: "rooms",    label: "Liczba pokoi",                      type: "number", required: false, maxLength: undefined, min: 1,  max: 20 },
 ];
 
-export const blankOffer = { name: "", location: "", price: "", area_m2: "", floor: "", rooms: "" };
+export const blankOffer = {
+  name: "",
+  location: "",
+  price: "",
+  area_m2: "",
+  floor: "",
+  rooms: "",
+  description: "",
+};
 
 /**
  * Form for adding or editing an offer. Controlled via `value` / `onChange`.
@@ -35,6 +43,16 @@ export function OfferForm({ value = blankOffer, onChange, onSubmit, busy }) {
           />
         </label>
       ))}
+      <label>
+        Opis ogłoszenia (opcjonalnie)
+        <textarea
+          rows={4}
+          maxLength={2000}
+          placeholder="Dodatkowe informacje: stan mieszkania, balkon, okolica, komunikacja..."
+          value={value.description ?? ""}
+          onChange={(e) => onChange({ ...value, description: e.target.value })}
+        />
+      </label>
       <Button variant="primary" disabled={busy}>
         Zapisz ogłoszenie
       </Button>

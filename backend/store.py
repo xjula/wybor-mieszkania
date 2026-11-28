@@ -95,17 +95,18 @@ class PostgresStore:
         args = (
             data["name"], data["price"], data.get("minutes", 0), data["location"],
             data.get("area_m2"), data.get("floor"), data.get("rooms"),
+            data.get("description", ""),
         )
         with self.connect() as conn:
             if offer_id is None:
                 return conn.execute(
-                    "INSERT INTO offers(name,price,minutes,location,area_m2,floor,rooms,user_id) "
-                    "VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                    "INSERT INTO offers(name,price,minutes,location,area_m2,floor,rooms,description,user_id) "
+                    "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
                     (*args, user_id),
                 ).fetchone()
             return conn.execute(
                 "UPDATE offers SET name=%s,price=%s,minutes=%s,location=%s,"
-                "area_m2=%s,floor=%s,rooms=%s WHERE id=%s RETURNING id",
+                "area_m2=%s,floor=%s,rooms=%s,description=%s WHERE id=%s RETURNING id",
                 (*args, offer_id),
             ).fetchone()
 
